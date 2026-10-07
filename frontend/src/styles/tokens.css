@@ -1,0 +1,17 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #20312b;
+  background: #f7f8f4;
+  font-synthesis: none;
+  --forest: #35534a;
+  --sage: #5d7b6f;
+  --bg: #f7f8f4;
+  --line: #dde4df;
+  --muted: #66736e;
+  --cyan: #d7f9fa;
+  --green: #e7f3e7;
+  --amber: #fff3d8;
+  --red: #b34f4f;
+  --soft-red: #fbe7e4;
+  --sand: #eae7d6;
+}

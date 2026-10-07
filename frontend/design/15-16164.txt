@@ -1,0 +1,205 @@
+const imgSplit = "https://www.figma.com/api/mcp/asset/7543ac99-b0ae-4e79-a6f2-d37226ac24df.svg";
+const imgSparkles = "https://www.figma.com/api/mcp/asset/1e123df3-b821-4519-b6f7-4a107b3d157e.svg";
+const imgArrowRight = "https://www.figma.com/api/mcp/asset/49464628-86bc-48ab-a37e-70f1725c035a.svg";
+const imgCircleHelp = "https://www.figma.com/api/mcp/asset/de10ad63-0c14-4a33-bd59-e11256353638.svg";
+const imgChrome = "https://www.figma.com/api/mcp/asset/32517e77-ec20-458a-b3bc-28472a521ede.svg";
+const imgMail = "https://www.figma.com/api/mcp/asset/915c184b-c744-42fa-8649-104cf7afa711.svg";
+
+export default function ChaoMngVaDangNhp() {
+  return (
+    <div className="bg-[#f7f8f4] content-stretch flex items-start relative size-full" data-node-id="15:16164" data-name="Chào mừng và đăng nhập">
+      <div className="bg-[#35534a] content-stretch flex flex-col h-full items-start justify-between overflow-clip p-[64px] relative shrink-0 w-[760px]" data-node-id="15:16165" data-name="Giới thiệu">
+        <div className="content-stretch flex gap-[10px] items-center overflow-clip relative shrink-0" data-node-id="15:16166" data-name="Thương hiệu">
+          <div className="bg-white content-stretch flex items-center justify-center overflow-clip relative rounded-[12px] shrink-0 size-[36px]" data-node-id="15:16167" data-name="Biểu trưng">
+            <div className="relative shrink-0 size-[18px]" data-node-id="15:18310" data-name="split">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgSplit} />
+            </div>
+          </div>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap" data-node-id="15:16169">
+            Splitwise-mini
+          </p>
+        </div>
+        <div className="content-stretch flex flex-col gap-[22px] items-start overflow-clip relative shrink-0 w-[570px]" data-node-id="15:16170" data-name="Thông điệp">
+          <div className="bg-[#e7f3e7] content-stretch flex gap-[6px] items-center overflow-clip px-[10px] py-[6px] relative rounded-[999px] shrink-0" data-node-id="15:16171" data-name="Trạng thái">
+            <div className="relative shrink-0 size-[13px]" data-node-id="15:18313" data-name="sparkles">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgSparkles} />
+            </div>
+            <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[12px] whitespace-nowrap" data-node-id="15:16173">
+              TÀI CHÍNH NHÓM, NHẸ NHÀNG HƠN
+            </p>
+          </div>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[1.12] min-w-full not-italic relative shrink-0 text-[44px] text-white w-[min-content]" data-node-id="15:16174">
+            Chia chi phí rõ ràng. Giữ chuyến đi vui vẻ.
+          </p>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[1.6] not-italic relative shrink-0 text-[16px] text-[rgba(255,255,255,0.75)] w-[520px]" data-node-id="15:16175">
+            Theo dõi ai đã trả, ai còn nợ và hoàn trả minh bạch — không cần bảng tính rối rắm.
+          </p>
+          <div className="bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.12)] border-solid content-stretch flex gap-[18px] h-[250px] items-center overflow-clip p-[24px] relative rounded-[24px] shrink-0 w-[560px]" data-node-id="15:16176" data-name="Minh họa">
+            <div className="content-stretch flex flex-col gap-[14px] items-start overflow-clip relative shrink-0 w-[210px]" data-node-id="15:16177" data-name="Nhóm bạn">
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#b0d4b8] text-[11px] whitespace-nowrap" data-node-id="15:16178">
+                ĐÀ LẠT THÁNG 10
+              </p>
+              <div className="content-stretch flex items-start overflow-clip relative shrink-0" data-node-id="15:16179" data-name="Thành viên">
+                <div className="bg-[#d7f9fa] border-3 border-[#35534a] border-solid content-stretch flex items-center justify-center mr-[-8px] overflow-clip relative rounded-[16777200px] shrink-0 size-[40px]" data-node-id="15:16180" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[12px] whitespace-nowrap" data-node-id="15:16181">
+                    M
+                  </p>
+                </div>
+                <div className="bg-[#a4c3a2] border-3 border-[#35534a] border-solid content-stretch flex items-center justify-center mr-[-8px] overflow-clip relative rounded-[16777200px] shrink-0 size-[40px]" data-node-id="15:16182" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[12px] whitespace-nowrap" data-node-id="15:16183">
+                    L
+                  </p>
+                </div>
+                <div className="bg-[#d7f9fa] border-3 border-[#35534a] border-solid content-stretch flex items-center justify-center mr-[-8px] overflow-clip relative rounded-[16777200px] shrink-0 size-[40px]" data-node-id="15:16184" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[12px] whitespace-nowrap" data-node-id="15:16185">
+                    H
+                  </p>
+                </div>
+                <div className="bg-[#a4c3a2] border-3 border-[#35534a] border-solid content-stretch flex items-center justify-center overflow-clip relative rounded-[16777200px] shrink-0 size-[40px]" data-node-id="15:16186" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[12px] whitespace-nowrap" data-node-id="15:16187">
+                    A
+                  </p>
+                </div>
+              </div>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[28px] text-white whitespace-nowrap" data-node-id="15:16188">
+                6.435.000 ₫
+              </p>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[12px] text-[rgba(255,255,255,0.66)] whitespace-nowrap" data-node-id="15:16189">
+                đã được ghi nhận cùng nhau
+              </p>
+            </div>
+            <div className="content-stretch flex flex-[1_0_0] flex-col gap-[11px] items-start min-w-px overflow-clip relative" data-node-id="15:16190" data-name="Luồng hoàn trả">
+              <div className="bg-white content-stretch flex gap-[8px] items-center overflow-clip p-[12px] relative rounded-[11px] shrink-0 w-full" data-node-id="15:16191" data-name="Chuyển khoản">
+                <div className="bg-[#eae7d6] content-stretch flex items-center justify-center overflow-clip relative rounded-[16777200px] shrink-0 size-[28px]" data-node-id="15:16192" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[9.52px] whitespace-nowrap" data-node-id="15:16193">
+                    H
+                  </p>
+                </div>
+                <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[11px] whitespace-nowrap" data-node-id="15:16194">
+                  Huy
+                </p>
+                <div className="relative shrink-0 size-[12px]" data-node-id="15:18316" data-name="arrow-right">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArrowRight} />
+                </div>
+                <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[11px] whitespace-nowrap" data-node-id="15:16196">
+                  Minh
+                </p>
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[normal] min-w-px not-italic relative text-[#35534a] text-[11px] text-right" data-node-id="15:16197">
+                  500.000 ₫
+                </p>
+              </div>
+              <div className="bg-white content-stretch flex gap-[8px] items-center overflow-clip p-[12px] relative rounded-[11px] shrink-0 w-full" data-node-id="15:16198" data-name="Chuyển khoản">
+                <div className="bg-[#eae7d6] content-stretch flex items-center justify-center overflow-clip relative rounded-[16777200px] shrink-0 size-[28px]" data-node-id="15:16199" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[9.52px] whitespace-nowrap" data-node-id="15:16200">
+                    A
+                  </p>
+                </div>
+                <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[11px] whitespace-nowrap" data-node-id="15:16201">
+                  An
+                </p>
+                <div className="relative shrink-0 size-[12px]" data-node-id="15:18319" data-name="arrow-right">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArrowRight} />
+                </div>
+                <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[11px] whitespace-nowrap" data-node-id="15:16203">
+                  Minh
+                </p>
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[normal] min-w-px not-italic relative text-[#35534a] text-[11px] text-right" data-node-id="15:16204">
+                  375.000 ₫
+                </p>
+              </div>
+              <div className="bg-white content-stretch flex gap-[8px] items-center overflow-clip p-[12px] relative rounded-[11px] shrink-0 w-full" data-node-id="15:16205" data-name="Chuyển khoản">
+                <div className="bg-[#eae7d6] content-stretch flex items-center justify-center overflow-clip relative rounded-[16777200px] shrink-0 size-[28px]" data-node-id="15:16206" data-name="Ảnh đại diện">
+                  <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#35534a] text-[9.52px] whitespace-nowrap" data-node-id="15:16207">
+                    A
+                  </p>
+                </div>
+                <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[11px] whitespace-nowrap" data-node-id="15:16208">
+                  An
+                </p>
+                <div className="relative shrink-0 size-[12px]" data-node-id="15:18322" data-name="arrow-right">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArrowRight} />
+                </div>
+                <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[11px] whitespace-nowrap" data-node-id="15:16210">
+                  Lan
+                </p>
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[normal] min-w-px not-italic relative text-[#35534a] text-[11px] text-right" data-node-id="15:16211">
+                  200.000 ₫
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[11px] text-[rgba(255,255,255,0.45)] whitespace-nowrap" data-node-id="15:16212">
+          © 2026 Splitwise-mini · Riêng tư và minh bạch
+        </p>
+      </div>
+      <div className="bg-white content-stretch flex flex-[1_0_0] flex-col h-full items-start justify-between min-w-px overflow-clip px-[110px] py-[72px] relative" data-node-id="15:16213" data-name="Biểu mẫu">
+        <div className="content-stretch flex items-center justify-between overflow-clip relative shrink-0 w-full" data-node-id="15:16214" data-name="Bước">
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#5d7b6f] text-[12px] whitespace-nowrap" data-node-id="15:16215">
+            BẮT ĐẦU
+          </p>
+          <div className="bg-[#d7f9fa] content-stretch flex gap-[6px] items-center overflow-clip px-[10px] py-[6px] relative rounded-[999px] shrink-0" data-node-id="15:16216" data-name="Trạng thái">
+            <div className="relative shrink-0 size-[13px]" data-node-id="15:18325" data-name="circle-help">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCircleHelp} />
+            </div>
+            <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[12px] whitespace-nowrap" data-node-id="15:16218">
+              HỖ TRỢ
+            </p>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[24px] items-start overflow-clip relative shrink-0 w-[440px]" data-node-id="15:16219" data-name="Nội dung biểu mẫu">
+          <div className="[word-break:break-word] content-stretch flex flex-col font-['Inter:Regular'] font-normal gap-[10px] items-start not-italic overflow-clip relative shrink-0 w-full" data-node-id="15:16220" data-name="Giới thiệu biểu mẫu">
+            <p className="leading-[normal] relative shrink-0 text-[#20312b] text-[32px] w-full" data-node-id="15:16221">
+              Chào mừng bạn
+            </p>
+            <p className="leading-[1.55] relative shrink-0 text-[#66736e] text-[14px] w-full" data-node-id="15:16222">
+              Đăng nhập để tiếp tục quản lý chi phí cùng bạn bè và gia đình.
+            </p>
+          </div>
+          <div className="content-stretch flex flex-col gap-[14px] items-start overflow-clip relative shrink-0 w-full" data-node-id="15:16223" data-name="Lựa chọn đăng nhập">
+            <div className="bg-white border border-[#dde4df] border-solid content-stretch flex gap-[12px] h-[48px] items-center justify-center overflow-clip px-[16px] relative rounded-[12px] shrink-0 w-full" data-node-id="15:16224" data-name="Tiếp tục với Google">
+              <div className="relative shrink-0 size-[19px]" data-node-id="15:18328" data-name="chrome">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgChrome} />
+              </div>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#20312b] text-[14px] whitespace-nowrap" data-node-id="15:16226">
+                Tiếp tục với Google
+              </p>
+            </div>
+            <div className="content-stretch flex gap-[12px] items-center overflow-clip relative shrink-0 w-full" data-node-id="15:16227" data-name="Phân cách">
+              <div className="bg-[#dde4df] flex-[1_0_0] h-px min-w-px relative" data-node-id="15:16228" data-name="Đường phân cách" />
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#8a9691] text-[11px] whitespace-nowrap" data-node-id="15:16229">
+                HOẶC
+              </p>
+              <div className="bg-[#dde4df] flex-[1_0_0] h-px min-w-px relative" data-node-id="15:16230" data-name="Đường phân cách" />
+            </div>
+            <div className="bg-[#5d7b6f] border border-[rgba(0,0,0,0)] border-solid content-stretch flex gap-[8px] h-[44px] items-center justify-center overflow-clip px-[18px] relative rounded-[12px] shrink-0 w-full" data-node-id="15:16231" data-name="Nút">
+              <div className="relative shrink-0 size-[17px]" data-node-id="15:18331" data-name="mail">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMail} />
+              </div>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="15:16233">
+                Tiếp tục với email
+              </p>
+            </div>
+          </div>
+          <div className="content-stretch flex items-start justify-center overflow-clip relative shrink-0 w-full" data-node-id="15:16234" data-name="Gợi ý">
+            <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[#66736e] text-[12px] whitespace-nowrap" data-node-id="15:16235">
+              Chưa có tài khoản? Chúng tôi sẽ tạo tự động.
+            </p>
+          </div>
+        </div>
+        <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#8a9691] text-[11px] text-center w-[min-content]" data-node-id="15:16236">
+          Bằng cách tiếp tục, bạn đồng ý với Điều khoản và Chính sách quyền riêng tư.
+        </p>
+      </div>
+    </div>
+  );
+}
+SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.
+Images and SVGs will be stored as constants, e.g. const image = 'https://www.figma.com/api/mcp/asset/550e8400-e29b-41d4-a716-446655440000.png'. These constants will be used in the code as the source for the image, ex: <img src={image} />. Image assets are stored on a remote server for 7 days and can be fetched using the provided URLs until they expire.

@@ -2,8 +2,22 @@
 
 Chia chi phí nhóm, tính số dư và đề xuất ai cần chuyển tiền cho ai.
 
-Hiện có module thuật toán độc lập bằng JavaScript, chưa có giao diện website,
-API hay cơ sở dữ liệu. Không cần cài thư viện ngoài; dùng Node.js 22 trở lên.
+Hiện có module thuật toán độc lập bằng JavaScript và frontend React + TypeScript
+trong `frontend/`, dựng từ thiết kế Figma. Frontend chạy demo với dữ liệu lưu
+trong trình duyệt; chưa có API, xác thực thật hay cơ sở dữ liệu.
+
+Chạy giao diện (Node.js 22.12 trở lên):
+
+```text
+cd frontend
+npm ci
+npm run dev
+```
+
+Mở địa chỉ Vite hiển thị, chọn **Khám phá bản demo**. Xem [hướng dẫn frontend](frontend/README.md)
+về chức năng, kiểm thử và phần thiết kế chưa đối chiếu được do giới hạn Figma.
+
+Chạy module thuật toán tại thư mục gốc (không cần thư viện ngoài):
 
 ```text
 npm test
@@ -30,5 +44,6 @@ Chế độ gom qua một người do người dùng chọn cần đúng một l
 còn công nợ. Kết quả tách bước thu và bước phân phối; bảo đảm ít lượt trong điều
 kiện mọi lượt đi qua người gom, không đồng nghĩa ít lượt nhất của toàn nhóm.
 
-Chỉ tạo đề xuất và tính toán. Việc lưu giao dịch, xác nhận người dùng và chuyển
-tiền thực tế thuộc phần website cần xây tiếp.
+Lõi thuật toán chỉ tạo đề xuất và tính toán. Frontend demo lưu giao dịch và mô
+phỏng xác nhận trong trình duyệt. Xác thực người dùng và lưu dữ liệu trên máy
+chủ cần được kết nối backend; ứng dụng không thực hiện chuyển tiền thực tế.
