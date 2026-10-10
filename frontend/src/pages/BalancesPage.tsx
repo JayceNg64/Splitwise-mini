@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import { money } from "../shared/lib/money";
 import { downloadCsv } from "../shared/lib/download";
 import {
@@ -12,9 +12,11 @@ import {
   PageTitle,
 } from "../shared/ui";
 export function BalancesPage() {
-  const { group, state, setNotice } = useDemo();
+  const { group, state, setNotice } = useApp();
   const [memberId, setMemberId] = useState(state.actorId);
-  const active = group.expenses.filter((e) => !e.canceled);
+  const active = group.expenses.filter(
+    (e) => !e.canceled && e.effective !== false,
+  );
   const rows = group.members.map((member) => {
     const paid = active
       .flatMap((e) => e.payers)
@@ -24,7 +26,9 @@ export function BalancesPage() {
       .flatMap((e) => e.shares)
       .filter((p) => p.memberId === member.id)
       .reduce((sum, p) => sum + p.amountMinor, 0);
-    const confirmed = group.settlements.filter((s) => s.status === "confirmed");
+    const confirmed = group.settlements.filter(
+      (s) => s.status === "confirmed" && !s.adjusted,
+    );
     const sent = confirmed
       .filter((s) => s.from === member.id)
       .reduce((sum, s) => sum + s.amountMinor, 0);

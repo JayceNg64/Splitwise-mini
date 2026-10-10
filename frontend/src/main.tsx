@@ -9,13 +9,13 @@ import "./styles/globals.css";
 import "./styles/details.css";
 import "./styles/theme.css";
 import { App } from "./app/App";
-import { DemoProvider } from "./app/providers";
+import { AppProvider } from "./app/providers";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <DemoProvider>
+      <AppProvider>
         <App />
-      </DemoProvider>
+      </AppProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

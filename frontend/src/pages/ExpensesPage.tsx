@@ -1,20 +1,38 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 
 import { ExpenseList } from "../features/expenses/ExpenseList";
+import { useApi } from "../shared/lib/useApi";
+import type { Page } from "../shared/lib/api";
+import { mapExpense, type ApiExpense } from "../features/groups/api";
 
-import { Card, PageTitle, Icon, Field } from "../shared/ui";
+import { Card, PageTitle, Icon, Field, Button, ErrorText } from "../shared/ui";
 export function ExpensesPage() {
-  const { group } = useDemo();
+  const { group } = useApp();
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "";
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [category, setCategory] = useState("");
+  const [memberId, setMemberId] = useState("");
   const [includeCanceled, setIncludeCanceled] = useState(false);
-  const expenses = group.expenses.filter(
-    (e) =>
-      (includeCanceled || !e.canceled) &&
-      e.title.toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi")),
+  const offset = Math.max(0, Number(params.get("offset")) || 0);
+  const filter = new URLSearchParams({
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(category ? { category } : {}),
+    ...(memberId ? { memberId } : {}),
+    q: query,
+    limit: "20",
+    offset: String(offset),
+    ...(includeCanceled ? {} : { canceled: "false" }),
+  });
+  const result = useApi<Page<ApiExpense>>(
+    `/groups/${group.id}/expenses?${filter}`,
+    group.revision ?? group.version,
   );
+  const expenses = result.data?.items.map((e) => mapExpense(e)) ?? [];
   return (
     <>
       <PageTitle
@@ -36,15 +54,90 @@ export function ExpensesPage() {
             placeholder="Tên khoản chi…"
           />
         </Field>
+        <div className="fields">
+          <Field label="Từ ngày">
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                setParams({ q: query });
+              }}
+            />
+          </Field>
+          <Field label="Đến ngày">
+            <input
+              type="date"
+              value={to}
+              onChange={(e) => {
+                setTo(e.target.value);
+                setParams({ q: query });
+              }}
+            />
+          </Field>
+          <Field label="Danh mục">
+            <input
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setParams({ q: query });
+              }}
+            />
+          </Field>
+          <Field label="Thành viên">
+            <select
+              value={memberId}
+              onChange={(e) => {
+                setMemberId(e.target.value);
+                setParams({ q: query });
+              }}
+            >
+              <option value="">Tất cả</option>
+              {group.members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
         <label className="check">
           <input
             type="checkbox"
             checked={includeCanceled}
-            onChange={(e) => setIncludeCanceled(e.target.checked)}
+            onChange={(e) => {
+              setIncludeCanceled(e.target.checked);
+              setParams(query ? { q: query } : {});
+            }}
           />
           Hiển thị khoản chi đã hủy
         </label>
-        <ExpenseList expenses={expenses} />
+        <ErrorText message={result.error ?? ""} />
+        {result.error && <Button onClick={result.retry}>Thử lại</Button>}
+        {result.loading ? (
+          <p role="status">Đang tải khoản chi…</p>
+        ) : (
+          <ExpenseList expenses={expenses} />
+        )}
+        <div className="row between">
+          <span>{result.data?.total ?? 0} khoản chi</span>
+          <Button
+            variant="secondary"
+            disabled={!offset || result.loading}
+            onClick={() =>
+              setParams({ q: query, offset: String(Math.max(0, offset - 20)) })
+            }
+          >
+            Trang trước
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={!result.data?.hasMore || result.loading}
+            onClick={() => setParams({ q: query, offset: String(offset + 20) })}
+          >
+            Trang sau
+          </Button>
+        </div>
       </Card>
     </>
   );

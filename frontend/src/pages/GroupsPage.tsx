@@ -1,17 +1,18 @@
 import { Link } from "react-router-dom";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import { balancesOf } from "../features/settlements/ledger";
 import { money } from "../shared/lib/money";
 import { Avatar, Badge, Empty, Icon, PageTitle } from "../shared/ui";
 export function GroupsPage() {
-  const { state, group } = useDemo();
+  const { state, group, user } = useApp();
   const groups = state.groups.map((g) => ({
     group: g,
     balance:
-      balancesOf(g).find((b) => b.memberId === state.actorId)?.balanceMinor ??
-      0,
+      balancesOf(g).find(
+        (b) => b.memberId === g.members.find((m) => m.userId === user?.id)?.id,
+      )?.balanceMinor ?? 0,
     total: g.expenses
-      .filter((e) => !e.canceled)
+      .filter((e) => !e.canceled && e.effective !== false)
       .reduce((sum, e) => sum + e.amountMinor, 0),
   }));
   const positive = groups.reduce((sum, g) => sum + Math.max(0, g.balance), 0);
@@ -104,16 +105,18 @@ export function GroupsPage() {
         ))}
       </div>
       {!groups.length && <Empty>Hãy tạo nhóm đầu tiên.</Empty>}
-      <div className="invite-banner">
-        <Icon name="Link" />
-        <div>
-          <strong>Mời bạn bè chỉ bằng một liên kết</strong>
-          <p>Quản lý thành viên và lời mời của nhóm hiện tại.</p>
+      {group.id && (
+        <div className="invite-banner">
+          <Icon name="Link" />
+          <div>
+            <strong>Mời bạn bè chỉ bằng một liên kết</strong>
+            <p>Quản lý thành viên và lời mời của nhóm hiện tại.</p>
+          </div>
+          <Link className="button secondary" to={`/groups/${group.id}/members`}>
+            Quản lý lời mời
+          </Link>
         </div>
-        <Link className="button secondary" to={`/groups/${group.id}/members`}>
-          Quản lý lời mời
-        </Link>
-      </div>
+      )}
     </>
   );
 }

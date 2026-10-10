@@ -1,0 +1,45 @@
+{
+  "name": "splitwise-mini-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json && node tools/copy-core.mjs",
+    "start": "node dist/backend/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:e2e": "npm run build && node tools/e2e.mjs",
+    "db:check": "tsx src/database/check.ts",
+    "mail:check": "tsx src/integrations/check-email.ts",
+    "db:migrate": "tsx src/database/migrate.ts",
+    "db:seed": "tsx src/database/seed.ts",
+    "db:backup": "tsx tools/backup.ts backup",
+    "db:restore": "tsx tools/backup.ts restore"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "mongodb": "^6.16.0",
+    "nodemailer": "^10.0.16",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.15.0",
+    "@types/nodemailer": "^7.0.0",
+    "@types/supertest": "^6.0.2",
+    "mongodb-memory-server": "^10.1.4",
+    "supertest": "^7.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.3"
+  }
+}

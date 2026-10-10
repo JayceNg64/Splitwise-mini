@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import {
   Avatar,
   Badge,
@@ -13,38 +13,33 @@ import {
   Notice,
   PageTitle,
 } from "../shared/ui";
-import { resolveSettlement } from "../features/settlements/ledger";
+import { downloadApi } from "../shared/lib/api";
 import { money, dateLabel } from "../shared/lib/money";
 
 export function PendingPage() {
-  const { group, state, updateGroup, setNotice } = useDemo();
+  const { group, state, resolveSettlement, adjustSettlement, setNotice } =
+    useApp();
+  const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState(
     group.settlements.find((s) => s.status === "pending")?.id ?? "",
   );
   const [statusFilter, setStatusFilter] = useState("all");
   const [reason, setReason] = useState("");
   const [rejecting, setRejecting] = useState(false);
-  const [reviewed, setReviewed] = useState(false);
+  const [reviewed, setReviewed] = useState<number | null>(null);
   const [error, setError] = useState("");
   const selected = group.settlements.find((s) => s.id === selectedId);
   const names = (id: string) => group.members.find((m) => m.id === id)!.name;
   const stale = selected && selected.ledgerVersion !== group.version;
-  const resolve = (status: "confirmed" | "rejected") => {
+  const resolve = async (status: "confirmed" | "rejected") => {
+    if (busy) return;
+    setBusy(true);
     try {
       if (!selected) return;
-      updateGroup((g) =>
-        resolveSettlement(
-          g,
-          selected.id,
-          state.actorId,
-          status,
-          reason,
-          reviewed ? group.version : undefined,
-        ),
-      );
+      await resolveSettlement(selected.id, status, reason, group.version);
       setError("");
       setRejecting(false);
-      setReviewed(false);
+      setReviewed(null);
       setNotice(
         status === "confirmed"
           ? "Đã xác nhận và cập nhật số dư."
@@ -52,6 +47,8 @@ export function PendingPage() {
       );
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   };
   return (
@@ -65,6 +62,7 @@ export function PendingPage() {
           CHỜ
         </Badge>
       </PageTitle>
+      <ErrorText message={error} />
       <div className="columns">
         <Card
           title="Tất cả yêu cầu"
@@ -81,6 +79,7 @@ export function PendingPage() {
               <option value="pending">Đang chờ</option>
               <option value="confirmed">Đã xác nhận</option>
               <option value="rejected">Bị từ chối</option>
+              <option value="canceled">Đã hủy</option>
             </select>
           }
         >
@@ -94,7 +93,7 @@ export function PendingPage() {
                   setSelectedId(s.id);
                   setError("");
                   setRejecting(false);
-                  setReviewed(false);
+                  setReviewed(null);
                   setReason("");
                 }}
               >
@@ -123,11 +122,15 @@ export function PendingPage() {
                           : "CircleCheck"
                     }
                   >
-                    {s.status === "pending"
-                      ? `Chờ ${s.to === state.actorId ? "bạn" : names(s.to).split(" ")[0]} xác nhận`
-                      : s.status === "confirmed"
-                        ? "Đã xác nhận"
-                        : "Bị từ chối"}
+                    {s.adjusted
+                      ? "Đã điều chỉnh"
+                      : s.status === "canceled"
+                        ? "Đã hủy"
+                        : s.status === "pending"
+                          ? `Chờ ${s.to === state.actorId ? "bạn" : names(s.to).split(" ")[0]} xác nhận`
+                          : s.status === "confirmed"
+                            ? "Đã xác nhận"
+                            : "Bị từ chối"}
                   </Badge>
                 </div>
               </button>
@@ -148,11 +151,15 @@ export function PendingPage() {
                       : "red"
                 }
               >
-                {selected.status === "pending"
-                  ? "CHỜ XÁC NHẬN"
-                  : selected.status === "confirmed"
-                    ? "ĐÃ XÁC NHẬN"
-                    : "BỊ TỪ CHỐI"}
+                {selected.adjusted
+                  ? "ĐÃ ĐIỀU CHỈNH"
+                  : selected.status === "canceled"
+                    ? "ĐÃ HỦY"
+                    : selected.status === "pending"
+                      ? "CHỜ XÁC NHẬN"
+                      : selected.status === "confirmed"
+                        ? "ĐÃ XÁC NHẬN"
+                        : "BỊ TỪ CHỐI"}
               </Badge>
               <Button
                 variant="ghost"
@@ -191,81 +198,165 @@ export function PendingPage() {
               <small>GHI CHÚ</small>
               <p className="subtle">{selected.note || "Không có ghi chú."}</p>
               {selected.reason && <p>Lý do: {selected.reason}</p>}
-              {selected.attachment && (
-                <a
-                  href={selected.attachment.data}
-                  download={selected.attachment.name}
-                  className="link-text"
+              {selected.attachmentId && (
+                <Button
+                  onClick={() =>
+                    void downloadApi(
+                      `/groups/${group.id}/attachments/${selected.attachmentId}`,
+                      `anh-hoan-tra-${selected.id}`,
+                    ).catch((e) => setError(e.message))
+                  }
                 >
-                  Tải ảnh đính kèm: {selected.attachment.name}
-                </a>
+                  Tải ảnh đính kèm
+                </Button>
               )}
             </div>
-            {selected.status === "pending" && (
-              <>
-                <Notice title="Kiểm tra tài khoản ngân hàng">
-                  Xác nhận sẽ tạo phiên bản sổ mới. Chỉ xác nhận khi bạn đã nhận
-                  đúng số tiền.
-                </Notice>
-                {stale && (
-                  <Notice
-                    title="Sổ đã thay đổi từ khi khai báo"
-                    tone="amber"
-                    icon="TriangleAlert"
-                  >
-                    <label className="check">
-                      <input
-                        type="checkbox"
-                        checked={reviewed}
-                        onChange={(e) => setReviewed(e.target.checked)}
-                      />
-                      Tôi đã kiểm tra lại giao dịch thực tế theo sổ #
-                      {group.version}.
-                    </label>
-                  </Notice>
-                )}
-                {selected.to !== state.actorId ? (
-                  <Notice title="Chờ người nhận xác nhận" tone="sand">
-                    Trong bản demo, dùng bộ chọn thành viên ở đầu trang để
-                    chuyển sang {names(selected.to)}.
-                  </Notice>
-                ) : (
-                  <>
-                    {rejecting && (
-                      <Field label="Lý do từ chối">
-                        <select
-                          value={reason}
-                          onChange={(e) => setReason(e.target.value)}
-                        >
-                          <option value="">Chọn lý do…</option>
-                          <option>Chưa nhận tiền</option>
-                          <option>Sai số tiền</option>
-                        </select>
-                      </Field>
-                    )}
-                    <ErrorText message={error} />
-                    <div className="form-footer">
-                      <Button
-                        variant="danger"
-                        icon="X1"
-                        onClick={() =>
-                          rejecting ? resolve("rejected") : setRejecting(true)
+            {!group.archived &&
+              group.members.find((m) => m.id === state.actorId)?.role !==
+                "viewer" &&
+              [selected.from, selected.to].includes(state.actorId) && (
+                <Card title="Hủy hoặc điều chỉnh dữ liệu">
+                  <Field label="Lý do hủy hoặc điều chỉnh">
+                    <input
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                    />
+                  </Field>
+                  {selected.adjustment && (
+                    <p>
+                      Yêu cầu: {selected.adjustment.reason} ·{" "}
+                      {selected.adjustment.status} ·{" "}
+                      {selected.adjustment.resolutionReason}
+                    </p>
+                  )}
+                  {selected.adjusted && (
+                    <Notice title="Bản gốc được giữ để đối chiếu">
+                      Tác động hoàn trả đã được hai bên đồng thuận vô hiệu hóa.
+                      Đây là điều chỉnh dữ liệu, không phải chuyển tiền mới.
+                    </Notice>
+                  )}
+                  {(
+                    (selected.status === "pending" &&
+                    selected.from === state.actorId
+                      ? ["cancel"]
+                      : selected.status === "confirmed" && !selected.adjusted
+                        ? selected.adjustment?.status === "pending"
+                          ? selected.adjustment.requestedBy === state.actorId
+                            ? ["withdraw"]
+                            : ["approve", "reject"]
+                          : ["request"]
+                        : []) as (
+                      "cancel" | "request" | "approve" | "reject" | "withdraw"
+                    )[]
+                  ).map((action) => (
+                    <Button
+                      key={action}
+                      disabled={
+                        busy || (action !== "approve" && !reason.trim())
+                      }
+                      onClick={async () => {
+                        setBusy(true);
+                        setError("");
+                        try {
+                          await adjustSettlement(
+                            selected.id,
+                            action,
+                            reason,
+                            selected.adjustment?.id,
+                          );
+                          setNotice("Đã ghi nhận quyết định điều chỉnh.");
+                        } catch (e) {
+                          setError((e as Error).message);
+                        } finally {
+                          setBusy(false);
                         }
-                      >
-                        {rejecting ? "Xác nhận từ chối" : "Từ chối"}
-                      </Button>
-                      <Button
-                        icon="Check"
-                        disabled={!!stale && !reviewed}
-                        onClick={() => resolve("confirmed")}
-                      >
-                        Đã nhận tiền
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </>
-            )}
+                      }}
+                    >
+                      {
+                        {
+                          cancel: "Hủy khai báo",
+                          request: "Yêu cầu điều chỉnh",
+                          approve: "Đồng ý điều chỉnh",
+                          reject: "Từ chối điều chỉnh",
+                          withdraw: "Rút yêu cầu điều chỉnh",
+                        }[action]
+                      }
+                    </Button>
+                  ))}
+                </Card>
+              )}
+            {selected.status === "pending" &&
+              !group.archived &&
+              group.members.find((m) => m.id === state.actorId)?.role !==
+                "viewer" && (
+                <>
+                  <Notice title="Kiểm tra tài khoản ngân hàng">
+                    Xác nhận sẽ tạo phiên bản sổ mới. Chỉ xác nhận khi bạn đã
+                    nhận đúng số tiền.
+                  </Notice>
+                  {stale && (
+                    <Notice
+                      title="Sổ đã thay đổi từ khi khai báo"
+                      tone="amber"
+                      icon="TriangleAlert"
+                    >
+                      <label className="check">
+                        <input
+                          type="checkbox"
+                          checked={reviewed === group.version}
+                          onChange={(e) =>
+                            setReviewed(e.target.checked ? group.version : null)
+                          }
+                        />
+                        Tôi đã kiểm tra lại giao dịch thực tế theo sổ #
+                        {group.version}.
+                      </label>
+                    </Notice>
+                  )}
+                  {selected.to !== state.actorId ? (
+                    <Notice title="Chờ người nhận xác nhận" tone="sand">
+                      Chỉ {names(selected.to)} được xác nhận bằng tài khoản của
+                      mình.
+                    </Notice>
+                  ) : (
+                    <>
+                      {rejecting && (
+                        <Field label="Lý do từ chối">
+                          <select
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                          >
+                            <option value="">Chọn lý do…</option>
+                            <option>Chưa nhận tiền</option>
+                            <option>Sai số tiền</option>
+                          </select>
+                        </Field>
+                      )}
+                      <div className="form-footer">
+                        <Button
+                          variant="danger"
+                          disabled={busy || (rejecting && !reason)}
+                          icon="X1"
+                          onClick={() =>
+                            rejecting ? resolve("rejected") : setRejecting(true)
+                          }
+                        >
+                          {rejecting ? "Xác nhận từ chối" : "Từ chối"}
+                        </Button>
+                        <Button
+                          icon="Check"
+                          disabled={
+                            busy || (!!stale && reviewed !== group.version)
+                          }
+                          onClick={() => resolve("confirmed")}
+                        >
+                          Đã nhận tiền
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
           </Card>
         ) : (
           <Card>

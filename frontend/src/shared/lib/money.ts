@@ -1,4 +1,4 @@
-export const money = (amount: number) =>
+export const money = (amount: number | bigint) =>
   new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: "VND",

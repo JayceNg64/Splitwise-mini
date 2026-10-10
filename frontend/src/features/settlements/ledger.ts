@@ -9,8 +9,8 @@ export { splitEqual, splitWeighted };
 export const balancesOf = (group: Group) =>
   calculateBalances({
     memberIds: group.members.map((m) => m.id),
-    expenses: group.expenses.filter((e) => !e.canceled),
-    settlements: group.settlements,
+    expenses: group.expenses.filter((e) => !e.canceled && e.effective !== false),
+    settlements: group.settlements.filter(s=>s.status === "confirmed" && !s.adjusted).map(s=>({...s,status:"confirmed" as const})),
   }) as { memberId: string; balanceMinor: number }[];
 export const planOf = (group: Group, collectorId?: string) =>
   suggestSettlements(

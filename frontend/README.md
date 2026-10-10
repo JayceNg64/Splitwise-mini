@@ -1,62 +1,57 @@
 # Frontend Splitwise-mini
 
-React + TypeScript + Vite, CSS thuần và font Inter lưu cục bộ. Màu sắc, bố cục và icon lấy từ [file Figma](https://www.figma.com/design/V402JMb1QwN1eU7FEVZnUl/Splitwise-mini?node-id=0-1).
+React + TypeScript + Vite, React Router, CSS thuần và font Inter cục bộ. Giao diện gọi backend Express; dữ liệu nghiệp vụ lưu trong MongoDB.
 
-## Chạy và kiểm tra
+## Chạy ứng dụng
 
-Yêu cầu Node.js 22.12 trở lên. Chạy trong thư mục `frontend/`:
+Yêu cầu Node.js 22.12+. Cấu hình và chạy backend theo [hướng dẫn backend](../backend/README.md), sau đó chạy trong thư mục frontend:
 
 ```sh
 npm ci
 npm run dev
+```
+
+Mở URL Vite hiển thị (mặc định http://127.0.0.1:5173), nhập email và mã OTP nhận được. Với MAIL_MODE=file, đọc thư trong backend/.local/mail; với MAIL_MODE=smtp, kiểm tra hộp thư email. OTP có hạn 5 phút, tối đa 5 lượt thử, gửi lại sau 60 giây. Không có mã đăng nhập mặc định.
+
+Vite dev và preview chuyển tiếp /api tới http://127.0.0.1:3001. Có thể đặt VITE_API_URL theo .env.example để dùng API khác; backend phải cho phép origin của frontend. Khi triển khai bản build, cấu hình reverse proxy /api hoặc URL API phù hợp. Không đặt mật khẩu SMTP hoặc URI MongoDB trong biến VITE_*.
+
+## Chức năng đã kết nối
+
+- Đăng nhập OTP, lấy tài khoản hiện tại, bảo vệ trang riêng tư và đăng xuất thu hồi phiên.
+- Danh sách nhóm, tạo nhóm, thêm thành viên, phân quyền; danh sách, tạo và thu hồi lời mời.
+- Nhận lời mời bằng /join#token=...; giữ đường dẫn qua bước đăng nhập, chỉ đúng email được chấp nhận. Link được chia sẻ thủ công, chưa tự gửi email lời mời.
+- Tạo, sửa, hủy khoản chi; nhiều người trả; chia đều, trọng số hoặc số tiền; tìm kiếm và phân trang.
+- Số dư, hai phương án hoàn trả từ API; khai báo hoàn trả từng phần; tải ảnh PNG/JPEG tối đa 2 MiB.
+- Chỉ người nhận được xác nhận hoặc từ chối; sổ thay đổi phải xem lại; khoản chờ chưa đổi số dư.
+- Báo cáo theo ngày, biểu đồ và CSV từ backend; khoản hủy được giữ trong lịch sử nhưng không cộng tổng chi.
+- Giao diện desktop/mobile và sáng/tối.
+
+Sau thao tác ghi, ứng dụng tải lại dữ liệu từ backend. Khi người khác cập nhật, dùng nút **Làm mới** để lấy dữ liệu mới; chưa có cập nhật thời gian thực. Backend kiểm tra quyền và phiên bản sổ ngay cả khi giao diện đang cũ. Đã tích hợp Google OAuth, chờ Client ID/Secret trong backend. Chưa có kết nối ngân hàng.
+
+## Trạng thái và tổ chức mã
+
+- src/app/providers.tsx: AppProvider quản lý tài khoản, nhóm, phiên và thao tác API.
+- src/shared/lib/api.ts: HTTP, bearer token, timeout, lỗi, tải file và Idempotency-Key. Retry cùng thao tác trong phiên trang giữ key khi lỗi mạng/5xx; tải lại toàn trang sẽ mất bộ nhớ retry.
+- src/shared/lib/useApi.ts: tải tài nguyên, hủy request khi đổi trang và thử lại.
+- src/features/groups/api.ts: đọc ledger/nhật ký và chuyển dữ liệu API thành kiểu dùng trên giao diện.
+- src/pages/: 17 file màn hình, gồm trang nhận lời mời JoinPage.
+- src/features/settlements/ledger.ts: adapter dùng lõi thuật toán chung để tính toán hiển thị; backend quyết định kết quả ghi dữ liệu.
+- src/features/groups/demo.ts: dữ liệu mẫu cho kiểm thử, không khởi tạo dữ liệu người dùng.
+
+Token nằm trong sessionStorage (splitwise.session.token); nhóm và khoản chi không lưu vào localStorage. Theme vẫn dùng localStorage (splitwise-mini.theme). Phiên backend có hạn 7 ngày; đóng tab sẽ mất token lưu theo tab. API trả 401 cho phiên hiện tại sẽ đưa người dùng về đăng nhập.
+
+## Kiểm thử
+
+```sh
 npm run build
 npm test
 ```
 
-Mở URL do Vite hiển thị (mặc định http://127.0.0.1:5173), chọn **Khám phá bản demo**.
-Kiểm thử thuật toán gốc: chạy `npm test` trong thư mục cha.
+Build kiểm tra TypeScript và tạo dist. Vitest kiểm tra thuật toán sổ, CSV và HTTP client (retry chống trùng, hết phiên, phản hồi cũ).
 
-## Đã triển khai
+Trong thư mục backend, chạy npm run test:e2e để kiểm tra giao diện với API và MongoDB replica set tạm. Cần cài dependencies của cả frontend/backend và Google Chrome. Bộ kiểm thử dùng email giả lập, không gửi email thật hoặc ghi Atlas. Ảnh kết quả nằm trong frontend/artifacts/integration/.
 
-- Trang chào mừng, email và OTP. Luồng demo `/login` → `/login/otp` → `/groups`; mã thử **482190**, hỗ trợ nhập/dán mã, báo lỗi, 5 lượt thử và gửi lại sau 30 giây. Không gửi email hay xác thực tài khoản thật.
-- Danh sách nhóm, tạo nhóm, thêm thành viên theo tên và đổi vai trò trong bản demo.
-- Tổng quan nhóm, danh sách và tìm kiếm khoản chi, chi tiết, sửa và hủy khoản chi có lưu lịch sử.
-- Nhiều người thanh toán; chọn nhóm con chịu chi; chia đều, theo số tiền hoặc trọng số; bảo toàn phần đồng lẻ.
-- Sổ số dư của mọi thành viên, giải thích bốn thành phần tạo nên số dư và tải sổ CSV.
-- Hai chế độ hoàn trả: ít lần chuyển nhất và gom qua thành viên được người dùng chọn; hiển thị đúng phạm vi chứng nhận tối ưu.
-- Khai báo hoàn trả từng phần, ảnh đính kèm cục bộ (tối đa 1 MB), xác nhận hoặc từ chối có lý do.
-- Chỉ người nhận trong phiên demo được xác nhận. Giao dịch chờ không đổi số dư; kiểm tra lại giao dịch khi phiên bản sổ thay đổi; chặn người gửi khai báo thêm khi còn khoản đang chờ.
-- Báo cáo theo khoảng ngày, trung bình/người, danh mục lớn nhất, biểu đồ theo ngày, tỷ lệ danh mục, lọc giao dịch và CSV tiếng Việt. Giữ khoản đã hủy trong lịch sử nhưng loại khỏi tổng chi; chặn xuất khi khoảng ngày không hợp lệ. Nhật ký thay đổi cũ chưa có thời điểm nên hiển thị riêng, không áp dụng bộ lọc ngày.
-- Giao diện thích ứng điện thoại, menu thu gọn, dữ liệu giữ sau khi tải lại trang.
-- Chế độ sáng/tối: nút mặt trăng/mặt trời ở thanh trên cùng và trang đăng nhập. Lưu lựa chọn trong `splitwise-mini.theme`; lần mở đầu dùng chế độ của hệ điều hành.
-
-## Phạm vi demo và phần còn lại
-
-Chưa có backend, Google OAuth, gửi email/OTP, dịch vụ lời mời, đồng bộ nhiều người hoặc kiểm tra ngân hàng. Bộ chọn thành viên trên đầu trang chỉ dùng thử luồng xác nhận, không phải cơ chế đăng nhập hay bảo mật. Dữ liệu lưu dưới khóa `splitwise-mini.demo.v1` trong localStorage; mỗi hostname/trình duyệt có dữ liệu riêng. Không dùng bản này làm sổ sản xuất nhiều người.
-
-Figma có 15 màn hình. Đã lấy design context chi tiết và ảnh của 11 màn hình, lưu phần tham chiếu tại `design/`. Bốn màn hình còn lại được triển khai theo ảnh chụp người dùng cung cấp ngày 07/10/2026 (MCP vẫn bị giới hạn). Đối chiếu theo ảnh, không khẳng định khớp từng pixel với thông số Figma:
-
-| Node | Màn hình | Trạng thái frontend |
-|---|---|---|
-| `15:16316` | Nhập và gửi lại OTP | Đã dựng, tương tác demo; chưa kết nối API xác thực |
-| `15:16402` | Tổng quan các nhóm | Đã dựng thống kê, thẻ nhóm và điều hướng thành viên |
-| `15:17185` | Sổ và giải thích số dư | Đã dựng bảng sổ, giải thích, chú giải và tải CSV |
-| `15:18131` | Lịch sử thống kê và CSV | Đã dựng thống kê, biểu đồ, lịch sử, bộ lọc và xuất CSV |
-
-Phần demo bổ sung nhãn trạng thái, chọn thành viên, input và bộ chọn người gom để thao tác được. Số liệu mẫu dùng một sổ nhất quán (5 khoản chi, tổng 6.435.000 ₫, Minh +875.000 ₫, Lan +200.000 ₫, Huy −500.000 ₫, An −575.000 ₫); không sao chép các số liệu minh họa mâu thuẫn giữa các frame.
-
-## Tổ chức mã
-
-- `src/app/`: router, layout và provider dữ liệu demo.
-- `src/pages/`: 16 file màn hình (15 màn hình thiết kế và trang danh sách khoản chi bổ sung). Form thêm/sửa khoản chi dùng chung; hai chế độ hoàn trả dùng lại phần hiển thị phương án.
-- `src/features/`: kiểu dữ liệu, dữ liệu mẫu, thành phần nghiệp vụ và thao tác sổ.
-- `src/features/settlements/ledger.ts`: adapter gọi trực tiếp module `../src/settlement.mjs` của repository; không sao chép thuật toán.
-- `src/shared/`: UI, xử lý tiền và CSV.
-- `src/styles/`: token và responsive CSS.
-- `public/figma/`: icon SVG gốc, chạy không phụ thuộc URL Figma tạm thời.
-- `tests/`: kiểm thử luồng sổ, kiểm tra tiền và CSV.
-
-Khi có backend, thay provider demo bằng API; chuyển kiểm tra quyền, chống trùng và kiểm tra phiên bản sổ sang giao dịch nguyên tử phía máy chủ. Không dùng dữ liệu localStorage làm nguồn xác thực.
+Thiết kế tham khảo [Figma](https://www.figma.com/design/V402JMb1QwN1eU7FEVZnUl/Splitwise-mini?node-id=0-1); design/ lưu nguồn tham chiếu, public/figma/ chứa icon cục bộ.
 
 ## Đối chiếu file màn hình
 
@@ -78,3 +73,12 @@ Khi có backend, thay provider demo bằng API; chuyển kiểm tra quyền, ch�
 | `SettlementFormPage.tsx` | `/groups/:groupId/settlements/new` |
 | `PendingPage.tsx` | `/groups/:groupId/pending` |
 | `ReportsPage.tsx` | `/groups/:groupId/reports` |
+
+| `JoinPage.tsx` | `/join#token=...` |
+
+
+Các luồng tuần 3: đăng nhập email OTP 5 phút; `/oauth` hoàn tất Google. Người trả duyệt phiên bản khoản chi tại chi tiết; trang Chờ duyệt hỗ trợ hủy khai báo và điều chỉnh hoàn trả hai bên. Quản lý nhóm có mô tả, đổi tên thành viên, quyền viewer, ngừng/kích hoạt, chuyển owner và lưu trữ/mở lại. Báo cáo có phần chịu theo thành viên, phân trang 20 dòng, CSV theo snapshot và lịch sử trước/sau. Trả vượt/trùng cần xác nhận cảnh báo. Job tính lâu được client polling tự động.
+
+Để kiểm thử Google cục bộ dùng `http://localhost:5173` nhất quán và cấu hình callback qua Vite proxy như [backend README](../backend/README.md#9-cấu-hình-đăng-nhập-google).
+
+Đã gỡ trang `/access` và chức năng tạo link khách/chỉ xem không cần đăng nhập theo yêu cầu ngày 10/10/2026. Thành viên nhận lời mời qua email, sau đó có thể được cấp vai trò viewer.

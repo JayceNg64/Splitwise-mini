@@ -1,27 +1,36 @@
+import { ActivityLog } from "../features/groups/ActivityLog";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import {
   Avatar,
   Badge,
   Button,
   Card,
   ErrorText,
+  Field,
   Icon,
   Notice,
   PageTitle,
 } from "../shared/ui";
 import { money, dateLabel } from "../shared/lib/money";
-import { cancelExpense } from "../features/settlements/ledger";
 
 import { categoryIcon } from "../features/expenses/ExpenseList";
 export function ExpenseDetailPage() {
-  const { group, updateGroup, setNotice } = useDemo();
+  const { group, cancelExpense, decideExpense, setNotice, user, state } =
+    useApp();
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
   const { expenseId } = useParams();
   const expense = group.expenses.find((e) => e.id === expenseId);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   if (!expense) return <Card>Không tìm thấy khoản chi.</Card>;
+  const actor = group.members.find((m) => m.id === state.actorId);
+  const canEdit =
+    expense.createdBy === user?.id &&
+    actor?.role !== "viewer" &&
+    !group.archived;
   return (
     <>
       <PageTitle
@@ -31,20 +40,22 @@ export function ExpenseDetailPage() {
         <Button
           variant="danger"
           icon="Trash2"
-          disabled={expense.canceled}
+          disabled={expense.canceled || !canEdit || busy}
           onClick={() => setConfirm(true)}
         >
           Hủy khoản chi
         </Button>
-        {!expense.canceled && (
-          <Link
-            className="button"
-            to={`/groups/${group.id}/expenses/${expense.id}/edit`}
-          >
-            <Icon name="Pencil" />
-            Chỉnh sửa
-          </Link>
-        )}
+        {!expense.canceled &&
+          canEdit &&
+          expense.proposal?.status !== "pending" && (
+            <Link
+              className="button"
+              to={`/groups/${group.id}/expenses/${expense.id}/edit`}
+            >
+              <Icon name="Pencil" />
+              Chỉnh sửa
+            </Link>
+          )}
       </PageTitle>
       <Notice
         title={
@@ -58,6 +69,123 @@ export function ExpenseDetailPage() {
         Mọi thay đổi số tiền, người trả hoặc cách chia sẽ làm các gợi ý hoàn trả
         cũ hết hiệu lực.
       </Notice>
+      <ErrorText message={error} />
+      {expense.proposal && (
+        <Card
+          title={
+            expense.proposal.status === "pending"
+              ? "Đề xuất chờ xác nhận"
+              : "Trạng thái đề xuất"
+          }
+        >
+          <p>
+            {
+              {
+                create: "Tạo khoản chi",
+                edit: "Sửa khoản chi",
+                cancel: "Hủy khoản chi",
+              }[expense.proposal.kind]
+            }{" "}
+            · phiên bản {expense.proposal.revision} ·{" "}
+            {
+              {
+                pending: "Chờ xác nhận",
+                approved: "Đã chấp thuận",
+                rejected: "Đã từ chối",
+                withdrawn: "Đã rút",
+              }[expense.proposal.status]
+            }
+          </p>
+          <p>Lý do: {expense.proposal.reason}</p>
+          <p>{expense.proposal.rejectionReason}</p>
+          <p>
+            {expense.effective === false
+              ? "Khoản chi chưa có hiệu lực, chưa tính vào công nợ."
+              : "Sổ giữ tác động bản có hiệu lực cho đến khi đủ chấp thuận."}
+          </p>
+          <p>
+            Đề xuất: {expense.proposal.data.title} ·{" "}
+            {money(expense.proposal.data.amountMinor)}
+          </p>
+          <p>
+            Người trả:{" "}
+            {expense.proposal.data.payers
+              .map(
+                (p) =>
+                  `${group.members.find((m) => m.id === p.memberId)?.name}: ${money(p.amountMinor)}`,
+              )
+              .join("; ")}
+          </p>
+          <p>
+            Phần chịu chi:{" "}
+            {expense.proposal.data.shares
+              .map(
+                (p) =>
+                  `${group.members.find((m) => m.id === p.memberId)?.name}: ${money(p.amountMinor)}`,
+              )
+              .join("; ")}
+          </p>
+          <ul>
+            {expense.proposal.required.map((id) => (
+              <li key={id}>
+                {group.members.find((m) => m.id === id)?.name}:{" "}
+                {expense.proposal!.approved.includes(id)
+                  ? "Đã đồng ý"
+                  : "Chưa đồng ý"}
+              </li>
+            ))}
+          </ul>
+          {expense.proposal.status === "pending" &&
+            !group.archived &&
+            actor?.role !== "viewer" && (
+              <>
+                <Field label="Lý do phản hồi">
+                  <input
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </Field>
+                {(
+                  [
+                    ...(expense.proposal.required.includes(state.actorId) &&
+                    !expense.proposal.approved.includes(state.actorId)
+                      ? ["approve", "reject"]
+                      : []),
+                    ...(canEdit ? ["withdraw"] : []),
+                  ] as ("approve" | "reject" | "withdraw")[]
+                ).map((decision) => (
+                  <Button
+                    key={decision}
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      setError("");
+                      try {
+                        await decideExpense(
+                          expense.id,
+                          expense.proposal!.revision,
+                          decision,
+                          reason,
+                        );
+                        setNotice("Đã ghi nhận quyết định.");
+                      } catch (e) {
+                        setError((e as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    {decision === "approve"
+                      ? "Xác nhận phần tôi trả"
+                      : decision === "reject"
+                        ? "Từ chối đề xuất"
+                        : "Rút đề xuất"}
+                  </Button>
+                ))}
+              </>
+            )}
+        </Card>
+      )}
       <div className="columns">
         <Card>
           <div className="row between">
@@ -65,7 +193,11 @@ export function ExpenseDetailPage() {
               <Icon name={categoryIcon[expense.category]} />
             </span>
             <Badge tone={expense.canceled ? "red" : "green"} icon="CircleCheck">
-              {expense.canceled ? "ĐÃ HỦY" : "ĐANG HOẠT ĐỘNG"}
+              {expense.canceled
+                ? "ĐÃ HỦY"
+                : expense.effective === false
+                  ? "CHƯA CÓ HIỆU LỰC"
+                  : "ĐANG HOẠT ĐỘNG"}
             </Badge>
           </div>
           <p className="big-amount">{money(expense.amountMinor)}</p>
@@ -126,12 +258,27 @@ export function ExpenseDetailPage() {
           </Notice>
         </Card>
       </div>
+      <Card title="Chi tiết lịch sử thay đổi">
+        <ActivityLog
+          entries={(group.activityEntries ?? []).filter(
+            (e) => e.entityId === expense.id,
+          )}
+          group={group}
+        />
+      </Card>
       {confirm && (
         <div className="modal-backdrop">
           <Card title="Hủy khoản chi này?">
             <p>
-              Khoản chi sẽ được giữ trong lịch sử và không còn tính vào số dư.
+              Yêu cầu hủy được lưu vào lịch sử. Khoản chi chỉ được loại khỏi số
+              dư khi đủ người trả chấp thuận.
             </p>
+            <Field label="Lý do hủy khoản chi">
+              <input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </Field>
             <ErrorText message={error} />
             <div className="form-footer">
               <Button variant="secondary" onClick={() => setConfirm(false)}>
@@ -139,13 +286,19 @@ export function ExpenseDetailPage() {
               </Button>
               <Button
                 variant="danger"
-                onClick={() => {
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
                   try {
-                    updateGroup((g) => cancelExpense(g, expense.id));
+                    await cancelExpense(expense.id, reason);
                     setConfirm(false);
-                    setNotice("Đã hủy khoản chi và tính lại số dư.");
+                    setNotice(
+                      "Đã ghi yêu cầu hủy; cần đủ người trả chấp thuận để loại khỏi sổ.",
+                    );
                   } catch (e) {
                     setError((e as Error).message);
+                  } finally {
+                    setBusy(false);
                   }
                 }}
               >

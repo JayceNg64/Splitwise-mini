@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthView } from "../features/auth/AuthView";
 import { Button, Notice } from "../shared/ui";
+import { useApp } from "../app/providers";
 
 export function OtpPage() {
   const navigate = useNavigate();
-  const email = sessionStorage.getItem("splitwise-demo-email");
+  const email = sessionStorage.getItem("splitwise.login.email");
+  const { verifyOtp, requestOtp } = useApp();
+  const [busy, setBusy] = useState(false);
   const [digits, setDigits] = useState(Array<string>(6).fill(""));
   const [error, setError] = useState("");
-  const [attempts, setAttempts] = useState(5);
-  const [until, setUntil] = useState(() => Date.now() + 30000);
+  const [until, setUntil] = useState(
+    () => Number(sessionStorage.getItem("splitwise.login.retryAt")) || 0,
+  );
   const [now, setNow] = useState(Date.now);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const seconds = Math.max(0, Math.ceil((until - now) / 1000));
@@ -39,26 +43,36 @@ export function OtpPage() {
               : "Nhập email trước khi thử luồng xác thực."}
           </p>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (!email || !attempts) return;
+              if (!email || busy) return;
               if (digits.join("").length !== 6) {
                 setError("Mã chưa đủ 6 chữ số. Vui lòng kiểm tra lại.");
                 refs.current[digits.findIndex((d) => !d)]?.focus();
                 return;
               }
-              if (digits.join("") !== "482190") {
-                setAttempts((a) => a - 1);
-                setError("Mã chưa đúng. Vui lòng kiểm tra lại 6 chữ số.");
-                return;
+              setBusy(true);
+              setError("");
+              try {
+                await verifyOtp(email, digits.join(""));
+                const target =
+                  sessionStorage.getItem("splitwise.login.returnTo") ||
+                  "/groups";
+                sessionStorage.removeItem("splitwise.login.returnTo");
+                navigate(
+                  target.startsWith("/") && !target.startsWith("//")
+                    ? target
+                    : "/groups",
+                  { replace: true },
+                );
+              } catch (error) {
+                setError((error as Error).message);
+              } finally {
+                setBusy(false);
               }
-              navigate("/groups");
             }}
           >
-            <fieldset
-              className="otp-fieldset"
-              disabled={!email || attempts === 0}
-            >
+            <fieldset className="otp-fieldset" disabled={!email || busy}>
               <legend>Mã gồm 6 chữ số</legend>
               <div className="otp-inputs">
                 {digits.map((digit, i) => (
@@ -95,42 +109,43 @@ export function OtpPage() {
                 <Notice
                   icon="TriangleAlert"
                   tone="red"
-                  title={
-                    attempts ? "Mã chưa đúng hoặc chưa đủ" : "Đã hết lượt thử"
-                  }
+                  title="Chưa đăng nhập được"
                 >
-                  {error}{" "}
-                  {attempts
-                    ? `Bạn còn ${attempts} lần thử.`
-                    : "Chọn gửi lại mã để bắt đầu lượt demo mới."}
+                  {error}
                 </Notice>
               </div>
             )}
-            <Button type="submit" variant="full" disabled={!email || !attempts}>
-              Xác nhận và đăng nhập
+            <Button type="submit" variant="full" disabled={!email || busy}>
+              {busy ? "Đang xác minh…" : "Xác nhận và đăng nhập"}
             </Button>
             <div className="row between otp-resend">
               <span>Không nhận được mã?</span>
               <Button
                 variant="ghost"
-                disabled={seconds > 0 || !email}
-                onClick={() => {
-                  setUntil(Date.now() + 30000);
-                  setNow(Date.now());
-                  setAttempts(5);
-                  setDigits(Array(6).fill(""));
+                disabled={seconds > 0 || !email || busy}
+                onClick={async () => {
+                  if (!email) return;
+                  setBusy(true);
                   setError("");
-                  refs.current[0]?.focus();
+                  try {
+                    await requestOtp(email);
+                    setUntil(
+                      Number(sessionStorage.getItem("splitwise.login.retryAt")),
+                    );
+                    setNow(Date.now());
+                    setDigits(Array(6).fill(""));
+                    refs.current[0]?.focus();
+                  } catch (error) {
+                    setError((error as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
                 }}
               >
                 Gửi lại mã
                 {seconds > 0 ? ` · 00:${String(seconds).padStart(2, "0")}` : ""}
               </Button>
             </div>
-            <Notice title="Chế độ demo · mã thử 482190">
-              Chưa gửi email hay xác thực tài khoản thật. Mã này chỉ mở dữ liệu
-              demo trên trình duyệt.
-            </Notice>
             <Link className="button ghost full" to="/login">
               Thay đổi email
             </Link>

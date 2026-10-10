@@ -1213,3 +1213,23 @@ td select {
     font-size: 10px;
   }
 }
+
+.auth-form .auth-google-button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font-weight: 500;
+  transition: background-color .15s, border-color .15s;
+}
+.auth-google-button svg { flex-shrink: 0; }
+.auth-form .auth-google-button:hover { background: var(--bg); border-color: var(--sage); }
+.auth-google-button:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+.auth-method-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: var(--muted); font-size: 12px; }
+.auth-method-divider::before, .auth-method-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+@media (prefers-reduced-motion: reduce) { .auth-form .auth-google-button { transition: none; } }

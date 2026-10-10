@@ -1,5 +1,6 @@
+import { ActivityLog } from "../features/groups/ActivityLog";
 import { useState } from "react";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import {
   Badge,
   Button,
@@ -10,36 +11,67 @@ import {
   ErrorText,
 } from "../shared/ui";
 import { money, dateLabel } from "../shared/lib/money";
-import { downloadCsv } from "../shared/lib/download";
+import { useApi } from "../shared/lib/useApi";
+import { downloadApi } from "../shared/lib/api";
+import type { ApiExpense } from "../features/groups/api";
+import type { Settlement } from "../features/groups/types";
+type Report = {
+  revision: number;
+  generatedAt: string;
+  memberShares: { memberId: string; name: string; amountMinor: string }[];
+  totalExpenseMinor: string;
+  expenses: ApiExpense[];
+  settlements: Settlement[];
+  ledgerVersion: number;
+};
 export function ReportsPage() {
-  const { group, setNotice } = useDemo();
+  const { group, setNotice } = useApp();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [category, setCategory] = useState("");
+  const [memberId, setMemberId] = useState("");
+  const [page, setPage] = useState(0);
   const [kind, setKind] = useState("all");
   const invalid = !!from && !!to && from > to;
+  const query = new URLSearchParams({
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(category ? { category } : {}),
+    ...(memberId ? { memberId } : {}),
+  }).toString();
+  const result = useApi<Report>(
+    invalid ? null : `/groups/${group.id}/reports?${query}`,
+    group.revision ?? group.version,
+  );
+  const [downloadError, setDownloadError] = useState("");
+  const [downloading, setDownloading] = useState(false);
   const match = (date: string) =>
     !invalid && (!from || date >= from) && (!to || date <= to);
-  const expenses = group.expenses.filter((e) => !e.canceled && match(e.date));
-  const total = expenses.reduce((sum, e) => sum + e.amountMinor, 0);
+  const sourceExpenses = result.data?.expenses ?? [];
+  const sourceSettlements = result.data?.settlements ?? [];
+  const expenses = sourceExpenses.filter(
+    (e) => !e.canceled && e.effective !== false && match(e.date),
+  );
+  const total = BigInt(result.data?.totalExpenseMinor ?? "0");
   const days = [...new Set(expenses.map((e) => e.date))].sort().map((date) => ({
     date,
     value: expenses
       .filter((e) => e.date === date)
-      .reduce((sum, e) => sum + e.amountMinor, 0),
+      .reduce((sum, e) => sum + BigInt(e.amountMinor), 0n),
   }));
-  const peak = Math.max(1, ...days.map((d) => d.value));
+  const peak = days.reduce((max, d) => (d.value > max ? d.value : max), 1n);
   const categories = [...new Set(expenses.map((e) => e.category))]
     .map((name) => ({
       name,
       value: expenses
         .filter((e) => e.category === name)
-        .reduce((sum, e) => sum + e.amountMinor, 0),
+        .reduce((sum, e) => sum + BigInt(e.amountMinor), 0n),
     }))
-    .sort((a, b) => b.value - a.value);
+    .sort((a, b) => (a.value < b.value ? 1 : a.value > b.value ? -1 : 0));
   const rows = [
     ...(kind === "settlements"
       ? []
-      : group.expenses
+      : sourceExpenses
           .filter((e) => match(e.date))
           .map((e) => ({
             id: e.id,
@@ -47,12 +79,16 @@ export function ReportsPage() {
             title: e.title,
             kind: "Khoản chi",
             amount: e.amountMinor,
-            status: e.canceled ? "Đã hủy" : "Hợp lệ",
+            status: e.canceled
+              ? "Đã hủy"
+              : e.effective === false
+                ? "Chưa có hiệu lực"
+                : "Hợp lệ",
             tone: e.canceled ? "red" : "green",
           }))),
     ...(kind === "expenses"
       ? []
-      : group.settlements
+      : sourceSettlements
           .filter((s) => match(s.date))
           .map((s) => ({
             id: s.id,
@@ -60,14 +96,17 @@ export function ReportsPage() {
             title: `${group.members.find((m) => m.id === s.from)?.name} → ${group.members.find((m) => m.id === s.to)?.name}`,
             kind: "Hoàn trả",
             amount: s.amountMinor,
-            status:
-              s.status === "confirmed"
-                ? "Đã xác nhận"
-                : s.status === "pending"
-                  ? "Chờ xác nhận"
-                  : "Bị từ chối",
+            status: s.adjusted
+              ? "Đã điều chỉnh"
+              : s.status === "canceled"
+                ? "Đã hủy"
+                : s.status === "confirmed"
+                  ? "Đã xác nhận"
+                  : s.status === "pending"
+                    ? "Chờ xác nhận"
+                    : "Bị từ chối",
             tone:
-              s.status === "confirmed"
+              s.status === "confirmed" && !s.adjusted
                 ? "green"
                 : s.status === "pending"
                   ? "amber"
@@ -82,18 +121,31 @@ export function ReportsPage() {
       >
         <Button
           icon="Download"
-          disabled={invalid || !rows.length}
-          onClick={() => {
-            downloadCsv(`splitwise-${group.id}.csv`, [
-              ["Ngày", "Loại", "Nội dung", "Số tiền (VND)", "Trạng thái"],
-              ...rows.map((r) => [r.date, r.kind, r.title, r.amount, r.status]),
-            ]);
-            setNotice("Đã xuất CSV theo bộ lọc hiện tại.");
+          disabled={invalid || !rows.length || downloading}
+          onClick={async () => {
+            setDownloading(true);
+            setDownloadError("");
+            try {
+              await downloadApi(
+                `/groups/${group.id}/reports/export?${query}&kind=${kind}&expectedRevision=${result.data?.revision}`,
+                `splitwise-${group.id}.csv`,
+              );
+              setNotice("Đã xuất CSV theo bộ lọc hiện tại.");
+            } catch (e) {
+              setDownloadError((e as Error).message);
+            } finally {
+              setDownloading(false);
+            }
           }}
         >
           Xuất CSV
         </Button>
       </PageTitle>
+      <ErrorText message={result.error || downloadError} />
+      {result.error && (
+        <Button onClick={result.retry}>Thử tải lại báo cáo</Button>
+      )}
+      {result.loading && <p role="status">Đang tải báo cáo…</p>}
       <Card className="report-filters">
         <div className="fields">
           <Field label="Từ ngày">
@@ -114,6 +166,32 @@ export function ReportsPage() {
             />
           </Field>
         </div>
+        <Field label="Danh mục">
+          <input
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Tất cả danh mục"
+          />
+        </Field>
+        <Field label="Thành viên">
+          <select
+            value={memberId}
+            onChange={(e) => {
+              setMemberId(e.target.value);
+              setPage(0);
+            }}
+          >
+            <option value="">Tất cả thành viên</option>
+            {group.members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label="Loại giao dịch">
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="all">Tất cả giao dịch</option>
@@ -122,12 +200,43 @@ export function ReportsPage() {
           </select>
         </Field>
         <small className="report-count">
-          Hiển thị {rows.length} bản ghi · Phiên bản sổ #{group.version}
+          Hiển thị {rows.length} bản ghi · Phiên bản sổ #
+          {result.data?.ledgerVersion} ·{" "}
+          {result.data?.generatedAt &&
+            new Date(result.data.generatedAt).toLocaleString("vi-VN")}
         </small>
       </Card>
       {invalid && (
         <ErrorText message="Ngày kết thúc phải bằng hoặc sau ngày bắt đầu." />
       )}
+      <Card title="Phần chịu chi thực tế theo bộ lọc">
+        <ul>
+          {result.data?.memberShares.map((m) => (
+            <li key={m.memberId}>
+              {m.name}: {money(BigInt(m.amountMinor))}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Trung bình nhóm là chỉ số tham khảo, không thay thế phần chịu chi thực
+          tế.
+        </p>
+      </Card>
+      <div className="row">
+        <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+          Trang trước
+        </Button>
+        <span>
+          Trang{" "}
+          {Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1)) + 1}
+        </span>
+        <Button
+          disabled={(page + 1) * 20 >= rows.length}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Trang sau
+        </Button>
+      </div>
       <div className="stats">
         <div className="stat">
           <p>TỔNG CHI</p>
@@ -137,7 +246,10 @@ export function ReportsPage() {
         <div className="stat cyan">
           <p>TRUNG BÌNH / NGƯỜI</p>
           <strong>
-            {money(Math.round(total / Math.max(1, group.members.length)))}
+            {money(
+              (total + BigInt(group.members.length) / 2n) /
+                BigInt(Math.max(1, group.members.length)),
+            )}
           </strong>
           <small>{group.members.length} thành viên · làm tròn đến đồng</small>
         </div>
@@ -146,7 +258,7 @@ export function ReportsPage() {
           <strong>{categories[0]?.name ?? "Chưa có"}</strong>
           <small>
             {total
-              ? ((categories[0].value / total) * 100)
+              ? ((Number(categories[0].value) / Number(total)) * 100)
                   .toFixed(1)
                   .replace(".", ",")
               : "0"}
@@ -166,7 +278,9 @@ export function ReportsPage() {
                 <span>{money(d.value)}</span>
                 <div
                   className={`bar ${d.value === peak ? "peak" : ""}`}
-                  style={{ height: `${(d.value / peak) * 120}px` }}
+                  style={{
+                    height: `${(Number(d.value) / Number(peak)) * 120}px`,
+                  }}
                 />
                 <span>{dateLabel(d.date).slice(0, 5)}</span>
               </div>
@@ -184,7 +298,9 @@ export function ReportsPage() {
               <span>{money(c.value)}</span>
               <small>
                 {total
-                  ? ((c.value / total) * 100).toFixed(1).replace(".", ",")
+                  ? ((Number(c.value) / Number(total)) * 100)
+                      .toFixed(1)
+                      .replace(".", ",")
                   : "0"}
                 %
               </small>
@@ -210,17 +326,28 @@ export function ReportsPage() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{dateLabel(r.date)}</td>
-                  <td>{r.kind}</td>
-                  <td>{r.title}</td>
-                  <td>{money(r.amount)}</td>
-                  <td>
-                    <Badge tone={r.tone}>{r.status}</Badge>
-                  </td>
-                </tr>
-              ))}
+              {rows
+                .slice(
+                  Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1)) *
+                    20,
+                  (Math.min(
+                    page,
+                    Math.max(0, Math.ceil(rows.length / 20) - 1),
+                  ) +
+                    1) *
+                    20,
+                )
+                .map((r) => (
+                  <tr key={r.id}>
+                    <td>{dateLabel(r.date)}</td>
+                    <td>{r.kind}</td>
+                    <td>{r.title}</td>
+                    <td>{money(r.amount)}</td>
+                    <td>
+                      <Badge tone={r.tone}>{r.status}</Badge>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -228,14 +355,10 @@ export function ReportsPage() {
         <details className="activity-details">
           <summary>Nhật ký thay đổi của nhóm (toàn bộ thời gian)</summary>
           <p className="muted">
-            Nhật ký demo cũ chưa lưu thời điểm; danh sách dưới đây không áp dụng
-            bộ lọc ngày.
+            Nhật ký từ máy chủ, gồm thời điểm thay đổi; danh sách dưới đây không
+            áp dụng bộ lọc ngày.
           </p>
-          <ul>
-            {group.activity.map((entry, i) => (
-              <li key={i}>{entry}</li>
-            ))}
-          </ul>
+          <ActivityLog entries={group.activityEntries ?? []} group={group} />
         </details>
       </Card>
     </>

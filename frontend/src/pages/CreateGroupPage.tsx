@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import {
   Avatar,
   Badge,
@@ -11,13 +11,20 @@ import {
   Icon,
   PageTitle,
 } from "../shared/ui";
-import type { Group, Member } from "../features/groups/types";
+import type { Member } from "../features/groups/types";
 export function CreateGroupPage() {
-  const { state, group, update, setNotice } = useDemo();
+  const { user, createGroup, setNotice } = useApp();
   const navigate = useNavigate();
-  const actor =
-    group.members.find((m) => m.id === state.actorId) ?? group.members[0];
+  const actor: Member = {
+    id: user!.id,
+    userId: user!.id,
+    name: user!.name,
+    email: user!.email,
+    role: "owner",
+  };
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [kind, setKind] = useState("Chuyến đi");
   const [members, setMembers] = useState<Member[]>([
     { ...actor, role: "owner" },
@@ -48,31 +55,25 @@ export function CreateGroupPage() {
         </Badge>
       </PageTitle>
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
+          setBusy(true);
+          setError("");
           try {
             if (!name.trim()) throw new Error("Vui lòng nhập tên nhóm.");
-            const newGroup: Group = {
-              id: crypto.randomUUID(),
+            const newGroup = await createGroup({
               name: name.trim(),
               kind,
-              currency: "VND",
-              members,
-              expenses: [],
-              settlements: [],
-              version: 1,
-              activity: ["Đã tạo nhóm"],
-            };
-            update((s) => ({
-              ...s,
-              selectedGroupId: newGroup.id,
-              actorId: actor.id,
-              groups: [...s.groups, newGroup],
-            }));
+              description,
+              members: members.slice(1).map((m) => ({ name: m.name })),
+            });
             setNotice("Đã tạo nhóm mới.");
             navigate(`/groups/${newGroup.id}`);
           } catch (e) {
             setError((e as Error).message);
+          } finally {
+            setBusy(false);
           }
         }}
       >
@@ -87,6 +88,13 @@ export function CreateGroupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Đà Lạt tháng 10"
+              />
+            </Field>
+            <Field label="Mô tả nhóm">
+              <textarea
+                maxLength={1000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
               />
             </Field>
             <Field label="Loại nhóm">
@@ -169,7 +177,7 @@ export function CreateGroupPage() {
               <Link className="button secondary" to="/groups">
                 Hủy
               </Link>
-              <Button type="submit" icon="ArrowRight">
+              <Button type="submit" icon="ArrowRight" disabled={busy}>
                 Tạo nhóm
               </Button>
             </div>

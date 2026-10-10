@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import {
   Avatar,
   Badge,
@@ -12,12 +12,13 @@ import {
   Notice,
   PageTitle,
 } from "../shared/ui";
-import { planOf } from "../features/settlements/ledger";
+import { useApi } from "../shared/lib/useApi";
+import type { Plan } from "../../../src/settlement.mjs";
 import { money } from "../shared/lib/money";
 
 type Transfer = { from: string; to: string; amountMinor: number };
 function Person({ id, debtor = false }: { id: string; debtor?: boolean }) {
-  const { group } = useDemo();
+  const { group } = useApp();
   const m = group.members.find((m) => m.id === id)!;
   return (
     <div className="person">
@@ -39,12 +40,53 @@ export function SettlementPlanPage({
 }: {
   collector?: boolean;
 }) {
-  const { group, setNotice } = useDemo();
+  const { group, state, setNotice, refresh } = useApp();
   const [collectorId, setCollectorId] = useState("");
   const base = `/groups/${group.id}`;
-  const direct = planOf(group);
-  const plan = collector && collectorId ? planOf(group, collectorId) : direct;
+  const directResult = useApi<Plan & { ledgerVersion: number }>(
+    `/groups/${group.id}/settlements/plan`,
+    group.revision ?? group.version,
+  );
+  const collectorResult = useApi<Plan & { ledgerVersion: number }>(
+    collector && collectorId
+      ? `/groups/${group.id}/settlements/plan?mode=collector&collectorId=${collectorId}`
+      : null,
+    group.revision ?? group.version,
+  );
+  const result = collector && collectorId ? collectorResult : directResult;
+  const direct = directResult.data;
+  const plan = result.data;
   const pending = group.settlements.filter((s) => s.status === "pending");
+  if (result.error || directResult.error)
+    return (
+      <Card title="Chưa tải được phương án">
+        <p role="alert">{result.error || directResult.error}</p>
+        <Button
+          onClick={() => {
+            result.retry();
+            directResult.retry();
+          }}
+        >
+          Thử lại
+        </Button>
+      </Card>
+    );
+  if (!plan || !direct)
+    return (
+      <Card>
+        <p role="status">Đang tính phương án…</p>
+      </Card>
+    );
+  if (plan.ledgerVersion !== group.version)
+    return (
+      <Card title="Sổ đã có thay đổi">
+        <Button
+          onClick={() => void refresh().catch((e) => setNotice(e.message))}
+        >
+          Tải sổ mới
+        </Button>
+      </Card>
+    );
   const collectorData = plan.collector;
   const selected = group.members.find((m) => m.id === collectorId);
   const exportPlan = () => {
@@ -128,11 +170,13 @@ export function SettlementPlanPage({
                 onChange={(e) => setCollectorId(e.target.value)}
               >
                 <option value="">Chọn một thành viên…</option>
-                {group.members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                {group.members
+                  .filter((m) => !m.inactive && m.role !== "viewer")
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
               </select>
             </Field>
           </Card>
@@ -249,7 +293,11 @@ export function SettlementPlanPage({
                 <Link
                   className="amount"
                   title="Khai báo hoàn trả"
-                  to={`${base}/settlements/new?from=${t.from}&to=${t.to}&amount=${t.amountMinor}`}
+                  to={
+                    t.from === state.actorId
+                      ? `${base}/settlements/new?from=${t.from}&to=${t.to}&amount=${t.amountMinor}`
+                      : `${base}/members`
+                  }
                 >
                   {money(t.amountMinor)}
                 </Link>

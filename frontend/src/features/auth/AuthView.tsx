@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { api } from "../../shared/lib/api";
+import { useApp } from "../../app/providers";
 import { ThemeToggle } from "../../shared/ui/ThemeToggle";
 import {
   Avatar,
@@ -18,9 +20,27 @@ export function AuthView({
   email?: boolean;
   otp?: ReactNode;
 }) {
+  const [google, setGoogle] = useState(false);
+  useEffect(() => {
+    void api<{ enabled: boolean }>("/auth/google/status")
+      .then((r) => setGoogle(r.enabled))
+      .catch(() => {});
+  }, []);
   const [value, setValue] = useState("");
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { requestOtp } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    const returnTo = location.state?.returnTo;
+    if (
+      typeof returnTo === "string" &&
+      returnTo.startsWith("/") &&
+      !returnTo.startsWith("//")
+    )
+      sessionStorage.setItem("splitwise.login.returnTo", returnTo);
+  }, [location.state]);
   return (
     <ScreenContext.Provider value={email ? "15:16238" : "15:16164"}>
       <div className="auth">
@@ -81,7 +101,7 @@ export function AuthView({
               className="button ghost"
               onClick={() =>
                 setMessage(
-                  "Đây là bản frontend demo. Chọn “Khám phá bản demo” để thử quản lý chi phí trên trình duyệt.",
+                  "Nhập email để nhận mã đăng nhập. Nếu không thấy thư, kiểm tra mục thư rác hoặc yêu cầu gửi lại mã.",
                 )
               }
             >
@@ -100,54 +120,72 @@ export function AuthView({
                     : "Đăng nhập để tiếp tục quản lý chi phí cùng bạn bè và gia đình."}
                 </p>
                 {email ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      sessionStorage.setItem(
-                        "splitwise-demo-email",
-                        value.trim(),
-                      );
-                      navigate("/login/otp");
-                    }}
-                  >
-                    <Field
-                      label="Địa chỉ email"
-                      hint="Mã có hiệu lực trong 10 phút khi dịch vụ xác thực được kết nối."
+                  <>
+                    {google && (
+                      <div className="auth-google-option">
+                      <a
+                        className="button secondary auth-google-button"
+                        href={`${import.meta.env.VITE_API_URL || "/api"}/auth/google/start`}
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.89-1.74 2.98-4.3 2.98-7.36Z" />
+                          <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.05.96-3.38.96-2.61 0-4.82-1.76-5.61-4.12H3.05v2.59A10 10 0 0 0 12 22Z" />
+                          <path fill="#FBBC05" d="M6.39 13.92a6 6 0 0 1 0-3.84V7.49H3.05a10 10 0 0 0 0 9.02l3.34-2.59Z" />
+                          <path fill="#EA4335" d="M12 5.96c1.47 0 2.79.51 3.82 1.51l2.87-2.87A9.62 9.62 0 0 0 12 2a10 10 0 0 0-8.95 5.49l3.34 2.59C7.18 7.72 9.39 5.96 12 5.96Z" />
+                        </svg>
+                        Đăng nhập với Google
+                      </a>
+                      <div className="auth-method-divider"><span>hoặc tiếp tục với email</span></div>
+                      </div>
+                    )}
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (busy) return;
+                        setBusy(true);
+                        setMessage("");
+                        try {
+                          await requestOtp(value.trim().toLowerCase());
+                          navigate("/login/otp");
+                        } catch (error) {
+                          setMessage((error as Error).message);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
                     >
-                      <input
-                        type="email"
-                        required
-                        placeholder="minh@chianhe.vn"
-                        value={value}
-                        onChange={(e) => setValue(e.target.value)}
-                      />
-                    </Field>
-                    <Button type="submit" variant="full" icon="ArrowRight1">
-                      Tiếp tục nhập mã demo
-                    </Button>
-                    <Notice title="Bảo mật không mật khẩu">
-                      Mã chỉ dùng một lần và không bao giờ được yêu cầu qua điện
-                      thoại.
-                    </Notice>
-                    <Link className="button ghost full" to="/welcome">
-                      <Icon name="ArrowLeft" />
-                      Quay lại lựa chọn đăng nhập
-                    </Link>
-                  </form>
+                      <Field
+                        label="Địa chỉ email"
+                        hint="Mã có hiệu lực trong 5 phút và chỉ dùng một lần."
+                      >
+                        <input
+                          type="email"
+                          required
+                          placeholder="minh@chianhe.vn"
+                          value={value}
+                          onChange={(e) => setValue(e.target.value)}
+                        />
+                      </Field>
+                      <Button
+                        type="submit"
+                        variant="full"
+                        icon="ArrowRight1"
+                        disabled={busy}
+                      >
+                        {busy ? "Đang gửi mã…" : "Gửi mã đăng nhập"}
+                      </Button>
+                      <Notice title="Bảo mật không mật khẩu">
+                        Mã chỉ dùng một lần và không bao giờ được yêu cầu qua
+                        điện thoại.
+                      </Notice>
+                      <Link className="button ghost full" to="/welcome">
+                        <Icon name="ArrowLeft" />
+                        Quay lại lựa chọn đăng nhập
+                      </Link>
+                    </form>
+                  </>
                 ) : (
                   <>
-                    <Button
-                      variant="secondary full"
-                      icon="Chrome"
-                      onClick={() =>
-                        setMessage(
-                          "Đăng nhập Google chưa được kết nối backend. Bạn có thể khám phá bản demo bên dưới.",
-                        )
-                      }
-                    >
-                      Tiếp tục với Google
-                    </Button>
-                    <div className="or">HOẶC</div>
                     <Link className="button full" to="/login">
                       <Icon name="Mail" />
                       Tiếp tục với email
@@ -160,19 +198,6 @@ export function AuthView({
               </>
             )}
             {message && <ErrorText message={message} />}
-            {!otp && (
-              <div className="demo-entry">
-                <Button
-                  variant="ghost full"
-                  onClick={() => navigate("/groups/da-lat")}
-                >
-                  Khám phá bản demo →
-                </Button>
-                <p className="subtle" style={{ textAlign: "center" }}>
-                  Chưa kết nối đăng nhập · Dữ liệu chỉ lưu trên máy này
-                </p>
-              </div>
-            )}
           </div>
           <footer>
             Bằng cách tiếp tục, bạn đồng ý với Điều khoản và Chính sách quyền

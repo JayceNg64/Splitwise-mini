@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Expense } from "../groups/types";
-import { useDemo } from "../../app/providers";
+import { useApp } from "../../app/providers";
 import { Empty, Icon } from "../../shared/ui";
 import { money, dateLabel } from "../../shared/lib/money";
 export const categoryIcon: Record<string, string> = {
@@ -11,7 +11,7 @@ export const categoryIcon: Record<string, string> = {
   Khác: "ReceiptText",
 };
 export function ExpenseList({ expenses }: { expenses: Expense[] }) {
-  const { group } = useDemo();
+  const { group } = useApp();
   return (
     <>
       {!expenses.length && <Empty>Chưa có khoản chi phù hợp.</Empty>}
@@ -27,7 +27,13 @@ export function ExpenseList({ expenses }: { expenses: Expense[] }) {
           <div className="grow">
             <p>
               {e.title}
-              {e.canceled ? " · Đã hủy" : ""}
+              {e.canceled
+                ? " · Đã hủy"
+                : e.proposal?.status === "pending"
+                  ? " · Chờ người trả xác nhận"
+                  : e.effective === false
+                    ? " · Chưa có hiệu lực"
+                    : ""}
             </p>
             <small>
               {e.payers

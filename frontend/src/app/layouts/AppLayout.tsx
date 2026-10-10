@@ -6,9 +6,8 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { useDemo } from "../providers";
+import { useApp } from "../providers";
 import { Avatar, Icon, ScreenContext } from "../../shared/ui";
-import { DemoMemberPicker } from "./DemoMemberPicker";
 import { ThemeToggle } from "../../shared/ui/ThemeToggle";
 const links = [
   ["", "Tổng quan", "Grid2X2"],
@@ -20,7 +19,8 @@ const links = [
   ["reports", "Báo cáo", "BarChart3"],
 ];
 export function AppLayout() {
-  const { group, state, update } = useDemo();
+  const { group, state, user, logout, refresh, error, setNotice } = useApp();
+  const [busy, setBusy] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const [mobile, setMobile] = useState(false);
@@ -28,7 +28,7 @@ export function AppLayout() {
   const base = `/groups/${group.id}`;
   const path = location.pathname;
   const active =
-    path === "/groups" || path === "/groups/new" || path.includes("members")
+    path === "/account" ? "account" : path === "/groups" || path === "/groups/new" || path.includes("members")
       ? "members"
       : path.includes("expenses")
         ? "expenses"
@@ -59,8 +59,11 @@ export function AppLayout() {
                   : active === "members"
                     ? "15:17954"
                     : "15:16697";
-  const actor =
-    group.members.find((m) => m.id === state.actorId) ?? group.members[0];
+  const actor = group.members.find((m) => m.id === state.actorId) ?? {
+    id: user!.id,
+    name: user!.name,
+    email: user!.email,
+  };
   return (
     <ScreenContext.Provider value={screen}>
       <div className="app-shell">
@@ -81,30 +84,52 @@ export function AppLayout() {
             <p>{group.members.length} thành viên · VND</p>
           </Link>
           <nav className="nav" aria-label="Điều hướng chính">
-            {links.map(([to, label, icon]) => (
-              <NavLink
-                key={to}
-                to={
-                  to === "members" ? "/groups" : `${base}${to ? "/" + to : ""}`
-                }
-                end={!to}
-                onClick={() => setMobile(false)}
-                className={() => (active === to ? "active" : "")}
-              >
-                <Icon name={icon} />
-                {label}
-              </NavLink>
-            ))}
+            {links
+              .filter(([to]) => group.id || to === "members")
+              .map(([to, label, icon]) => (
+                <NavLink
+                  key={to}
+                  to={
+                    to === "members"
+                      ? "/groups"
+                      : `${base}${to ? "/" + to : ""}`
+                  }
+                  end={!to}
+                  onClick={() => setMobile(false)}
+                  className={() => (active === to ? "active" : "")}
+                >
+                  <Icon name={icon} />
+                  {label}
+                </NavLink>
+              ))}
           </nav>
           <div className="account">
+            <Link className="account-profile-link" to="/account" onClick={() => setMobile(false)} aria-label="Thông tin tài khoản">
             <Avatar member={actor} />
             <div>
               <p>{actor.name}</p>
-              <small>{actor.email || "Thành viên demo"}</small>
+              <small>{actor.email}</small>
             </div>
-            <Link to="/welcome" title="Về trang chào mừng">
-              <Icon name="LogOut" />
             </Link>
+            <button
+              className="button ghost"
+              title="Đăng xuất"
+              aria-label="Đăng xuất"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await logout();
+                  navigate("/login", { replace: true });
+                } catch (e) {
+                  setNotice((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <Icon name="LogOut" />
+            </button>
           </div>
           {mobile && (
             <button className="button ghost" onClick={() => setMobile(false)}>
@@ -114,8 +139,26 @@ export function AppLayout() {
         </aside>
         <div className="workspace">
           <div className="demo-strip">
-            <span>Bản demo · Dữ liệu lưu trên trình duyệt này</span>
-            <DemoMemberPicker />
+            <span>
+              Đã đăng nhập · {user?.guest ? "Phiên khách" : user?.email}
+            </span>
+            <button
+              className="button ghost"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await refresh();
+                  setNotice("Đã tải lại dữ liệu.");
+                } catch (e) {
+                  setNotice((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Làm mới
+            </button>
           </div>
           <header className="topbar">
             <div className="breadcrumb">
@@ -127,38 +170,43 @@ export function AppLayout() {
                 ☰
               </button>
               <Link to="/groups" className="muted">
-                {group.name}
+                {path === "/account" ? "Splitwise-mini" : group.name}
               </Link>
               <Icon name="ChevronRight" />
-              <span>{links.find((l) => l[0] === active)?.[1]}</span>
+              <span>{path === "/account" ? "Tài khoản" : links.find((l) => l[0] === active)?.[1]}</span>
             </div>
             <div className="actions">
               <ThemeToggle />
-              <form
-                className="search"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  navigate(`${base}/expenses?q=${encodeURIComponent(query)}`);
-                }}
-              >
-                <Icon name="Search" />
-                <input
-                  aria-label="Tìm giao dịch"
-                  placeholder="Tìm giao dịch…"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </form>
-              <Link
-                className="bell"
-                to={`${base}/pending`}
-                title="Giao dịch chờ"
-              >
-                <Icon name="Bell" />
-              </Link>
+              {group.id && (
+                <form
+                  className="search"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    navigate(`${base}/expenses?q=${encodeURIComponent(query)}`);
+                  }}
+                >
+                  <Icon name="Search" />
+                  <input
+                    aria-label="Tìm giao dịch"
+                    placeholder="Tìm giao dịch…"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </form>
+              )}
+              {group.id && (
+                <Link
+                  className="bell"
+                  to={`${base}/pending`}
+                  title="Giao dịch chờ"
+                >
+                  <Icon name="Bell" />
+                </Link>
+              )}
             </div>
           </header>
           <main className="content">
+            {error && <p role="alert">{error}</p>}
             <Outlet />
           </main>
         </div>

@@ -1,9 +1,9 @@
-import { useDemo } from "../../app/providers";
+import { useApp } from "../../app/providers";
 import { balancesOf } from "../settlements/ledger";
 import { Avatar, Badge } from "../../shared/ui";
 import { money } from "../../shared/lib/money";
 export function BalanceList() {
-  const { group } = useDemo();
+  const { group } = useApp();
   const balances = balancesOf(group);
   return (
     <>

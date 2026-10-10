@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useDemo } from "../app/providers";
+import { useApp } from "../app/providers";
 import {
   Avatar,
   Badge,
@@ -12,42 +12,59 @@ import {
   Notice,
   PageTitle,
 } from "../shared/ui";
-import { balancesOf, recordSettlement } from "../features/settlements/ledger";
+import { balancesOf } from "../features/settlements/ledger";
 import { money, signedMoney, parseMoney, today } from "../shared/lib/money";
 import type { Settlement } from "../features/groups/types";
 export function SettlementFormPage() {
-  const { group, state, updateGroup, setNotice } = useDemo();
+  const { group, state, recordSettlement, setNotice } = useApp();
+  const [ackDuplicate, setAckDuplicate] = useState(false);
+  const [ackOverpayment, setAckOverpayment] = useState(false);
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [from, setFrom] = useState(
-    params.get("from") ??
-      group.members.find((m) => m.id === "huy")?.id ??
-      state.actorId,
-  );
+  const from = state.actorId;
   const [to, setTo] = useState(
-    params.get("to") ?? group.members.find((m) => m.id !== from)?.id ?? "",
+    params.get("to") ??
+      group.members.find((m) => m.id !== from && m.userId && !m.inactive)?.id ??
+      "",
   );
-  const [amount, setAmount] = useState(params.get("amount") ?? "300000");
+  const [amount, setAmount] = useState(
+    params.get("from") === from ? (params.get("amount") ?? "") : "",
+  );
   const [date, setDate] = useState(today());
   const [note, setNote] = useState("");
   const [attachment, setAttachment] = useState<Settlement["attachment"]>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [version] = useState(group.version);
+  const [version, setVersion] = useState(group.version);
   const balances = balancesOf(group);
   const fromMember = group.members.find((m) => m.id === from)!;
   const toMember = group.members.find((m) => m.id === to);
   const value = Number(amount);
   const validValue = Number.isSafeInteger(value) && value > 0;
+  const overpayment =
+    validValue &&
+    value >
+      Math.max(
+        0,
+        -(balances.find((b) => b.memberId === from)?.balanceMinor ?? 0),
+      );
   const pending = group.settlements.some(
-    (s) => s.from === from && s.status === "pending",
+    (s) =>
+      s.from === from &&
+      s.to === to &&
+      s.amountMinor === value &&
+      s.date === date &&
+      s.status === "pending",
   );
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
     try {
       const amountMinor = parseMoney(amount);
-      updateGroup((g) =>
-        recordSettlement(g, {
+      await recordSettlement(
+        {
           id: `TT-${crypto.randomUUID()}`,
           from,
           to,
@@ -57,12 +74,16 @@ export function SettlementFormPage() {
           status: "pending",
           ledgerVersion: version,
           attachment,
-        }),
+        },
+        ackDuplicate,
+        ackOverpayment,
       );
       setNotice("Đã ghi nhận giao dịch chờ người nhận xác nhận.");
       navigate(`/groups/${group.id}/pending`);
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   };
   return (
@@ -78,22 +99,33 @@ export function SettlementFormPage() {
       <div className="columns wide">
         <Card
           title="Thông tin giao dịch"
-          subtitle={`Bản demo: khai báo thay cho ${fromMember.name}.`}
+          subtitle={`Người khai báo: ${fromMember.name}.`}
         >
           <form onSubmit={submit}>
+            {!group.members.some(
+              (m) => m.id !== from && m.userId && !m.inactive,
+            ) && (
+              <Notice
+                title="Chưa có người nhận đã liên kết tài khoản"
+                tone="amber"
+              >
+                Mời thành viên nhận lời mời trước khi khai báo hoàn trả.{" "}
+                <Link to={`/groups/${group.id}/members`}>
+                  Quản lý thành viên
+                </Link>
+              </Notice>
+            )}
+            {version !== group.version && (
+              <Notice title="Sổ đã thay đổi" tone="amber">
+                Hãy kiểm tra lại khoản hoàn trả.{" "}
+                <Button onClick={() => setVersion(group.version)}>
+                  Tôi đã kiểm tra sổ mới
+                </Button>
+              </Notice>
+            )}
             <div className="fields">
               <Field label="Người gửi">
-                <select
-                  value={from}
-                  onChange={(e) => {
-                    setFrom(e.target.value);
-                    if (e.target.value === to)
-                      setTo(
-                        group.members.find((m) => m.id !== e.target.value)
-                          ?.id ?? "",
-                      );
-                  }}
-                >
+                <select value={from} disabled>
                   {group.members.map((m) => (
                     <option value={m.id} key={m.id}>
                       {m.name}
@@ -111,7 +143,7 @@ export function SettlementFormPage() {
                     Chọn người nhận
                   </option>
                   {group.members
-                    .filter((m) => m.id !== from)
+                    .filter((m) => m.id !== from && m.userId && !m.inactive)
                     .map((m) => (
                       <option value={m.id} key={m.id}>
                         {m.name}
@@ -146,7 +178,11 @@ export function SettlementFormPage() {
                   required
                   inputMode="numeric"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => {
+                    setAmount(e.target.value);
+                    setAckOverpayment(false);
+                    setAckDuplicate(false);
+                  }}
                 />
               </Field>
               <Field label="Ngày chuyển">
@@ -170,7 +206,7 @@ export function SettlementFormPage() {
             </Field>
             <Field
               label="Đính kèm ảnh chuyển khoản"
-              hint="PNG, JPG · tối đa 1 MB trong bản demo lưu trên trình duyệt"
+              hint="PNG, JPG · tối đa 2 MB"
             >
               <input
                 type="file"
@@ -182,9 +218,9 @@ export function SettlementFormPage() {
                   if (!file) return;
                   if (
                     !["image/png", "image/jpeg"].includes(file.type) ||
-                    file.size > 1024 * 1024
+                    file.size > 2 * 1024 * 1024
                   ) {
-                    setError("Chọn ảnh PNG hoặc JPG không quá 1 MB.");
+                    setError("Chọn ảnh PNG hoặc JPG không quá 2 MB.");
                     e.target.value = "";
                     return;
                   }
@@ -215,7 +251,28 @@ export function SettlementFormPage() {
                 <Link to={`/groups/${group.id}/pending`}>
                   <u>Xử lý các khoản đang chờ</u>
                 </Link>{" "}
-                trước khi khai báo thêm để tránh trùng.
+                để đối chiếu.{" "}
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={ackDuplicate}
+                    onChange={(e) => setAckDuplicate(e.target.checked)}
+                  />
+                  Tôi xác nhận đây là lần chuyển tiền khác.
+                </label>
+              </Notice>
+            )}
+            {overpayment && (
+              <Notice title="Số tiền vượt số dư đang nợ" tone="amber">
+                Sau khi xác nhận, bạn có thể trở thành người được nhận tiền.{" "}
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={ackOverpayment}
+                    onChange={(e) => setAckOverpayment(e.target.checked)}
+                  />
+                  Tôi đã kiểm tra và đồng ý ghi nhận số tiền trả vượt.
+                </label>
               </Notice>
             )}
             <ErrorText message={error} />
@@ -228,7 +285,15 @@ export function SettlementFormPage() {
               </Link>
               <Button
                 type="submit"
-                disabled={busy || pending || !toMember}
+                disabled={
+                  busy ||
+                  (overpayment && !ackOverpayment) ||
+                  (pending && !ackDuplicate) ||
+                  group.archived ||
+                  group.members.find((m) => m.id === from)?.role === "viewer" ||
+                  !toMember?.userId ||
+                  version !== group.version
+                }
                 icon="Send"
               >
                 Gửi để xác nhận

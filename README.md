@@ -2,9 +2,7 @@
 
 Chia chi phí nhóm, tính số dư và đề xuất ai cần chuyển tiền cho ai.
 
-Hiện có module thuật toán độc lập bằng JavaScript và frontend React + TypeScript
-trong `frontend/`, dựng từ thiết kế Figma. Frontend chạy demo với dữ liệu lưu
-trong trình duyệt; chưa có API, xác thực thật hay cơ sở dữ liệu.
+Ứng dụng gồm lõi thuật toán JavaScript, frontend React + TypeScript và backend Express + TypeScript + MongoDB. Frontend đã kết nối API cho OTP, nhóm, lời mời, khoản chi, hoàn trả và báo cáo. Cấu hình MongoDB replica set/Atlas và SMTP trong backend/.env.
 
 Chạy giao diện (Node.js 22.12 trở lên):
 
@@ -14,8 +12,11 @@ npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite hiển thị, chọn **Khám phá bản demo**. Xem [hướng dẫn frontend](frontend/README.md)
+Chạy backend ở terminal riêng, mở địa chỉ Vite hiển thị và đăng nhập bằng email/OTP. Xem [hướng dẫn frontend](frontend/README.md)
 về chức năng, kiểm thử và phần thiết kế chưa đối chiếu được do giới hạn Figma.
+
+Chạy backend: xem [hướng dẫn MongoDB Atlas, Compass và API](backend/README.md)
+và [cấu trúc backend](03-architecture/backend-folder-structure.md).
 
 Chạy module thuật toán tại thư mục gốc (không cần thư viện ngoài):
 
@@ -44,6 +45,6 @@ Chế độ gom qua một người do người dùng chọn cần đúng một l
 còn công nợ. Kết quả tách bước thu và bước phân phối; bảo đảm ít lượt trong điều
 kiện mọi lượt đi qua người gom, không đồng nghĩa ít lượt nhất của toàn nhóm.
 
-Lõi thuật toán chỉ tạo đề xuất và tính toán. Frontend demo lưu giao dịch và mô
-phỏng xác nhận trong trình duyệt. Xác thực người dùng và lưu dữ liệu trên máy
-chủ cần được kết nối backend; ứng dụng không thực hiện chuyển tiền thực tế.
+Lõi thuật toán tạo đề xuất và tính toán. Backend xác thực người dùng, kiểm tra quyền và lưu giao dịch trong MongoDB. Người nhận xác nhận hoàn trả trên giao diện; ứng dụng không thực hiện chuyển tiền ngân hàng. Dùng nút Làm mới để lấy thay đổi của thành viên khác.
+
+Đối chiếu chức năng theo báo cáo tuần 3 và các bước nghiệm thu còn phụ thuộc cấu hình: [week3-compliance.md](03-architecture/week3-compliance.md).
