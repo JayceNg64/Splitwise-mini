@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useState } from "react";
 
 import { useApp } from "../app/providers";
@@ -68,9 +69,9 @@ export function PendingPage() {
           title="Tất cả yêu cầu"
           subtitle="Sắp xếp mới nhất trước"
           action={
-            <select
+            <Select
               className="input"
-              style={{ width: 145 }}
+              style={{ width: 220, maxWidth: "100%", marginLeft: "auto" }}
               aria-label="Lọc trạng thái"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -80,7 +81,7 @@ export function PendingPage() {
               <option value="confirmed">Đã xác nhận</option>
               <option value="rejected">Bị từ chối</option>
               <option value="canceled">Đã hủy</option>
-            </select>
+            </Select>
           }
         >
           {group.settlements
@@ -322,14 +323,14 @@ export function PendingPage() {
                     <>
                       {rejecting && (
                         <Field label="Lý do từ chối">
-                          <select
+                          <Select
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
                           >
                             <option value="">Chọn lý do…</option>
                             <option>Chưa nhận tiền</option>
                             <option>Sai số tiền</option>
-                          </select>
+                          </Select>
                         </Field>
                       )}
                       <div className="form-footer">

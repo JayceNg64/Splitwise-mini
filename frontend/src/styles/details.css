@@ -14,23 +14,23 @@
   color: #20312b;
 }
 .page-title p {
-  line-height: 16px;
+  line-height: 1.55;
 }
 .stat > p:first-child {
-  line-height: 13px;
+  line-height: 16px;
 }
 .stat strong {
-  line-height: 27px;
+  line-height: 30px;
 }
 .stat small {
-  line-height: 13px;
+  line-height: 16px;
 }
 .expense-row {
   padding-top: 12px;
   padding-bottom: 12px;
 }
 .key-values {
-  font-size: 11px;
+  font-size: 14px;
   margin-bottom: 0;
 }
 .key-values > div {
@@ -90,7 +90,7 @@
   min-width: 0;
 }
 .otp-fieldset legend {
-  font-size: 13px;
+  font-size: 16px;
   margin-bottom: 10px;
 }
 .otp-inputs {
@@ -101,34 +101,34 @@
 .otp-inputs input {
   min-width: 0;
   text-align: center;
-  font-size: 22px;
+  font-size: 25px;
   padding: 14px 0;
 }
 .otp-inputs input[aria-invalid="true"] {
   border-color: var(--red);
 }
 .otp-resend {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
   margin: 12px 0;
 }
 .otp-resend .button {
-  font-size: 12px;
+  font-size: 15px;
   padding-inline: 0;
 }
 .groups-heading {
   margin: 24px 0 16px;
 }
 .groups-heading p {
-  font-size: 13px;
+  font-size: 16px;
   margin: 8px 0 0;
 }
 .group-summary h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 20px;
 }
 .group-summary > p {
-  font-size: 12px;
+  font-size: 15px;
 }
 .group-summary .avatar-stack {
   margin: 18px 0;
@@ -143,10 +143,10 @@
   align-items: end;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: 15px;
 }
 .group-totals p {
-  font-size: 17px;
+  font-size: 20px;
   margin: 5px 0 0;
 }
 .group-totals small {
@@ -166,7 +166,7 @@
   border-radius: 18px;
   background: var(--cyan);
   margin-top: 24px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .invite-banner p {
   margin: 5px 0 0;
@@ -195,7 +195,7 @@
   padding: 16px;
   border-radius: 12px;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 16px;
   gap: 12px;
 }
 .ledger-explanation {
@@ -211,7 +211,7 @@
   padding: 14px 10px;
   border-radius: 12px;
   background: var(--bg);
-  font-size: 13px;
+  font-size: 16px;
 }
 .balance-formula > .cyan {
   background: var(--cyan);
@@ -219,7 +219,7 @@
 .balance-formula small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 6px;
 }
 .status-legend {
@@ -245,7 +245,7 @@
   grid-template-columns: 10px 1fr auto auto;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 15px;
   margin: 14px 0;
 }
 .category-row small {
@@ -282,7 +282,7 @@
 }
 .activity-details {
   margin-top: 18px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .activity-details summary {
   cursor: pointer;
@@ -361,7 +361,7 @@
   gap: 10px;
 }
 .demo-role-control > span {
-  font-size: 12px;
+  font-size: 15px;
 }
 .demo-member-picker {
   position: relative;
@@ -378,8 +378,8 @@
   border: 1px solid #cddbd0;
   border-radius: 24px;
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 700;
   list-style: none;
   transition:
     border-color 0.15s,
@@ -431,7 +431,7 @@
   overflow-y: auto;
 }
 .demo-member-menu > p {
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.07em;
   color: var(--muted);
   margin: 7px 10px 10px;
@@ -462,16 +462,16 @@
   gap: 4px;
 }
 .picker-person strong {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 700;
 }
 .picker-person small {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .picker-check {
   margin-left: auto;
-  font-size: 16px;
+  font-size: 19px;
   color: var(--sage);
 }
 @media (max-width: 640px) {
@@ -488,3 +488,12 @@
   filter: brightness(0);
   opacity: 0.75;
 }
+
+.member-rename-form {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.members-table table { min-width: 680px; }
+.members-table td { vertical-align: top; }
+.members-table td:last-child { white-space: nowrap; }
+.members-table .select-control { min-width: 170px; }

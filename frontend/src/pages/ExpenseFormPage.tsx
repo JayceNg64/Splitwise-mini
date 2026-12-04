@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/providers";
@@ -224,14 +225,14 @@ export function ExpenseFormPage() {
                     />
                   </Field>
                   <Field label="Danh mục">
-                    <select
+                    <Select
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                     >
                       {Object.keys(categoryIcon).map((c) => (
                         <option key={c}>{c}</option>
                       ))}
-                    </select>
+                    </Select>
                   </Field>
                 </div>
               </Card>
@@ -265,7 +266,7 @@ export function ExpenseFormPage() {
                       <Avatar
                         member={activeMembers.find((m) => m.id === p.memberId)!}
                       />
-                      <select
+                      <Select
                         aria-label={`Người trả ${i + 1}`}
                         className="input"
                         value={p.memberId}
@@ -290,7 +291,7 @@ export function ExpenseFormPage() {
                               {m.name}
                             </option>
                           ))}
-                      </select>
+                      </Select>
                       <input
                         className="input"
                         aria-label={`Số tiền người trả ${i + 1}`}

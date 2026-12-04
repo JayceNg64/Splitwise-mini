@@ -3,7 +3,8 @@
 }
 body {
   margin: 0;
-  font-size: 14px;
+  font-size: 19px;
+  line-height: 1.5;
 }
 button,
 input,
@@ -49,24 +50,26 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: normal;
   line-height: 1.25;
 }
 h2 {
-  font-size: 18px;
-  font-weight: 400;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: normal;
 }
 h3 {
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 19px;
+  font-weight: 700;
 }
 p,
 small {
   line-height: 1.55;
 }
 small {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .icon {
@@ -85,7 +88,7 @@ small {
   gap: 8px;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 19px;
   transition: background 0.15s;
 }
 .button:hover {
@@ -108,7 +111,7 @@ small {
 }
 .button.small {
   min-height: 34px;
-  font-size: 12px;
+  font-size: 15px;
   padding: 7px 11px;
 }
 .button.full {
@@ -126,7 +129,7 @@ small {
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -166,16 +169,16 @@ small {
   padding: 16px;
   border-radius: 12px;
   margin-bottom: 24px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .notice strong {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   display: block;
   margin-bottom: 4px;
 }
 .notice p {
-  font-size: 12px;
+  font-size: 15px;
 }
 .notice:last-child {
   margin-bottom: 0;
@@ -189,15 +192,28 @@ small {
 }
 .card-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
+}
+.card-heading > div:first-child {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.card-heading h2 {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.card-heading > :not(:first-child) {
+  flex-shrink: 0;
+  max-width: 100%;
 }
 .card-heading p,
 .page-title p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   margin-top: 6px;
 }
 .page-title {
@@ -233,11 +249,11 @@ small {
   flex-direction: column;
   gap: 8px;
   margin-bottom: 18px;
-  font-size: 13px;
+  font-size: 19px;
   min-width: 0;
 }
 .field small {
-  font-size: 11px;
+  font-size: 14px;
 }
 .field input,
 .field select,
@@ -262,7 +278,7 @@ small {
 }
 .error-text {
   color: var(--red);
-  font-size: 13px;
+  font-size: 16px;
   background: var(--soft-red);
   padding: 12px;
   border-radius: 10px;
@@ -276,7 +292,7 @@ small {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--forest);
 }
 .avatar.large {
@@ -286,7 +302,7 @@ small {
 .avatar.small {
   width: 30px;
   height: 30px;
-  font-size: 10px;
+  font-size: 13px;
 }
 .member-line {
   display: flex;
@@ -330,14 +346,14 @@ small {
   padding: 28px;
   text-align: center;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .amount {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .big-amount {
-  font-size: 32px;
+  font-size: 35px;
   font-weight: 400;
   margin: 18px 0;
 }
@@ -364,7 +380,7 @@ small {
   border: 0;
   background: transparent;
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .tabs button.active {
   background: #fff;
@@ -374,7 +390,7 @@ small {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .check input {
@@ -389,13 +405,13 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12px;
+  font-size: 18px;
 }
 th {
-  font-size: 10px;
+  font-size: 16px;
   text-transform: uppercase;
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 700;
   background: var(--bg);
   padding: 14px 12px;
 }
@@ -410,16 +426,16 @@ td select {
   max-width: 125px;
   background: white;
   border: 0;
-  font-size: 12px;
+  font-size: 15px;
   padding: 6px;
 }
 .subtle {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .link-text {
   color: var(--sage);
-  font-size: 12px;
+  font-size: 15px;
 }
 .toast {
   position: fixed;
@@ -440,13 +456,13 @@ td select {
   color: white;
   background: none;
   border: 0;
-  font-size: 20px;
+  font-size: 23px;
 }
 .demo-strip {
   background: #eae7d6;
   border-bottom: 1px solid var(--line);
   padding: 7px 18px;
-  font-size: 11px;
+  font-size: 14px;
   display: flex;
   justify-content: center;
   gap: 16px;
@@ -455,7 +471,7 @@ td select {
 .demo-strip select {
   background: transparent;
   border: 0;
-  font-size: 11px;
+  font-size: 14px;
   max-width: 140px;
 }
 .app-shell {
@@ -463,18 +479,24 @@ td select {
   min-height: 100vh;
 }
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   width: 248px;
   background: var(--forest);
   color: white;
   flex-shrink: 0;
   padding: 28px 20px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 18px;
+  font-size: 21px;
   white-space: nowrap;
 }
 .brand-mark {
@@ -497,17 +519,17 @@ td select {
   text-align: left;
   border: 0;
   color: white;
-  font-size: 14px;
+  font-size: 17px;
 }
 .current-group small {
   display: block;
   color: #b0d4b8;
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   margin-bottom: 5px;
 }
 .current-group p {
-  font-size: 11px;
+  font-size: 14px;
   color: #ffffffa6;
   margin-top: 6px;
 }
@@ -523,7 +545,7 @@ td select {
   padding: 12px;
   border-radius: 10px;
   height: 42px;
-  font-size: 13px;
+  font-size: 16px;
   color: #ffffffb3;
 }
 .nav a.active,
@@ -540,10 +562,10 @@ td select {
   padding-top: 18px;
 }
 .account p {
-  font-size: 12px;
+  font-size: 15px;
 }
 .account small {
-  font-size: 10px;
+  font-size: 13px;
   color: #ffffff80;
 }
 .account a {
@@ -566,7 +588,7 @@ td select {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .search {
   display: flex;
@@ -581,7 +603,7 @@ td select {
   background: transparent;
   outline: 0;
   width: 150px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .bell {
   display: flex;
@@ -594,9 +616,65 @@ td select {
   height: 38px;
 }
 .content {
+  --section-gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
   padding: 30px 36px;
   max-width: 1600px;
   margin: auto;
+}
+/* Page spacing belongs to the container, including conditional sections. */
+.app-shell .content > * {
+  margin-block: 0;
+  min-width: 0;
+}
+.content > .columns,
+.content .stack {
+  gap: var(--section-gap);
+}
+.stack > :is(.card, .notice, .soft-row) {
+  margin-block: 0;
+}
+.card:not(.card-flow) > :is(p, form, .check, .soft-row) + :is(.field, .button, .card, .notice) {
+  margin-top: 16px;
+}
+.card > .card {
+  margin-block: 20px;
+}
+.card > .card:last-child {
+  margin-bottom: 0;
+}
+.card-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.card.card-flow > * {
+  margin-block: 0;
+}
+.card-flow > .button {
+  align-self: flex-start;
+}
+.card-flow > label:not(.field) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.card-flow > form + .field {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
 }
 .stats {
   display: grid;
@@ -618,16 +696,16 @@ td select {
 }
 .stat > p:first-child {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .stat strong {
   display: block;
   font-weight: 400;
-  font-size: 23px;
+  font-size: 26px;
   margin: 8px 0;
 }
 .stat small {
-  font-size: 10px;
+  font-size: 13px;
 }
 .expense-row {
   display: flex;
@@ -652,7 +730,7 @@ td select {
   background: var(--cyan);
 }
 .expense-row .grow p {
-  font-size: 13px;
+  font-size: 16px;
 }
 .expense-row small {
   display: block;
@@ -663,13 +741,13 @@ td select {
   align-items: center;
   gap: 10px;
   margin: 16px 0;
-  font-size: 12px;
+  font-size: 15px;
 }
 .balance-row > div {
   flex: 1;
 }
 .balance-row .badge {
-  font-size: 10px;
+  font-size: 13px;
   padding: 5px 8px;
   margin-top: 4px;
 }
@@ -689,7 +767,7 @@ td select {
   flex: 1;
   padding: 16px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .mode-switch a.active {
   background: #e3ece8;
@@ -715,7 +793,7 @@ td select {
   border-radius: 50%;
   background: var(--sage);
   color: white;
-  font-size: 11px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -727,14 +805,14 @@ td select {
   flex: 1;
 }
 .transfer .person p {
-  font-size: 12px;
+  font-size: 15px;
 }
 .transfer .badge {
-  font-size: 10px;
+  font-size: 13px;
   margin-top: 4px;
 }
 .balance-preview {
-  font-size: 12px;
+  font-size: 15px;
 }
 .balance-preview .row {
   margin-bottom: 10px;
@@ -756,7 +834,7 @@ td select {
   border-color: var(--sage);
 }
 .request p {
-  font-size: 12px;
+  font-size: 15px;
 }
 .request .amount {
   margin-bottom: 6px;
@@ -786,18 +864,18 @@ td select {
   gap: 22px;
 }
 .auth-message h1 {
-  font-size: 44px;
+  font-size: 47px;
   line-height: 1.12;
 }
 .auth-message > p {
-  font-size: 16px;
+  font-size: 19px;
   color: #ffffffbf;
   line-height: 1.6;
   max-width: 520px;
 }
 .auth-intro footer {
   color: #ffffff73;
-  font-size: 11px;
+  font-size: 14px;
 }
 .auth-illustration {
   display: flex;
@@ -817,15 +895,15 @@ td select {
 }
 .auth-friends > small {
   color: #b0d4b8;
-  font-size: 11px;
+  font-size: 14px;
 }
 .auth-friends > p {
-  font-size: 28px;
+  font-size: 31px;
   margin: 12px 0;
 }
 .auth-friends > span {
   color: #ffffffa8;
-  font-size: 12px;
+  font-size: 15px;
 }
 .avatar-stack {
   display: flex;
@@ -850,7 +928,7 @@ td select {
   padding: 12px;
   background: #fff;
   border-radius: 11px;
-  font-size: 11px;
+  font-size: 14px;
   color: #20312b;
   min-height: 52px;
 }
@@ -871,7 +949,7 @@ td select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--sage);
 }
 .auth-form {
@@ -879,11 +957,11 @@ td select {
   max-width: 100%;
 }
 .auth-form h1 {
-  font-size: 32px;
+  font-size: 35px;
   margin-bottom: 10px;
 }
 .auth-form > p {
-  font-size: 14px;
+  font-size: 17px;
   color: var(--muted);
   line-height: 1.55;
   margin-bottom: 24px;
@@ -895,7 +973,7 @@ td select {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 11px;
+  font-size: 14px;
   color: #8a9691;
   margin-bottom: 14px;
 }
@@ -907,13 +985,13 @@ td select {
   flex: 1;
 }
 .auth-form-side footer {
-  font-size: 11px;
+  font-size: 14px;
   color: #8a9691;
   text-align: center;
 }
 .auth-form .note {
   text-align: center;
-  font-size: 12px;
+  font-size: 15px;
   margin-top: 8px;
 }
 .modal-backdrop {
@@ -949,7 +1027,7 @@ td select {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .bar-chart {
   display: flex;
@@ -961,7 +1039,7 @@ td select {
 .bar-chart > div {
   flex: 1;
   text-align: center;
-  font-size: 11px;
+  font-size: 14px;
 }
 .bar {
   background: var(--sage);
@@ -988,7 +1066,7 @@ td select {
     padding: 50px;
   }
   .auth-message h1 {
-    font-size: 38px;
+    font-size: 41px;
   }
   .auth-illustration {
     flex-direction: column;
@@ -1037,7 +1115,7 @@ td select {
     padding: 22px 14px;
   }
   .brand {
-    font-size: 15px;
+    font-size: 18px;
   }
   .stats {
     gap: 10px;
@@ -1046,7 +1124,7 @@ td select {
     padding: 14px;
   }
   .stat strong {
-    font-size: 20px;
+    font-size: 23px;
   }
   .page-title {
     align-items: flex-start;
@@ -1059,21 +1137,27 @@ td select {
     padding: 32px;
   }
   .auth-message h1 {
-    font-size: 32px;
+    font-size: 35px;
   }
   .auth-illustration {
     padding: 18px;
   }
   .auth-message > p {
-    font-size: 14px;
+    font-size: 17px;
   }
   .transfer .person {
     min-width: 130px;
   }
 }
 @media (max-width: 640px) {
+  .content {
+    --section-gap: 16px;
+  }
+  .card {
+    padding: 18px;
+  }
   h1 {
-    font-size: 25px;
+    font-size: 28px;
   }
   .sidebar {
     display: none;
@@ -1091,7 +1175,7 @@ td select {
     background: transparent;
     border: 0;
     padding: 8px;
-    font-size: 22px;
+    font-size: 25px;
   }
   .topbar {
     height: 64px;
@@ -1102,7 +1186,7 @@ td select {
     display: none;
   }
   .breadcrumb {
-    font-size: 11px;
+    font-size: 14px;
     gap: 7px;
   }
   .content {
@@ -1144,10 +1228,10 @@ td select {
     gap: 30px;
   }
   .auth-message h1 {
-    font-size: 30px;
+    font-size: 33px;
   }
   .auth-message > p {
-    font-size: 13px;
+    font-size: 16px;
   }
   .auth-illustration,
   .auth-intro footer {
@@ -1162,17 +1246,17 @@ td select {
     width: 100%;
   }
   .auth-form h1 {
-    font-size: 28px;
+    font-size: 31px;
   }
   .demo-strip {
-    font-size: 10px;
+    font-size: 13px;
     flex-wrap: wrap;
     gap: 3px;
     padding: 6px 12px;
   }
   .mode-switch a {
     padding: 12px 8px;
-    font-size: 12px;
+    font-size: 15px;
     gap: 8px;
   }
   .transfer {
@@ -1210,7 +1294,7 @@ td select {
     flex: 1;
   }
   .auth-step .badge {
-    font-size: 10px;
+    font-size: 13px;
   }
 }
 
@@ -1224,12 +1308,12 @@ td select {
   border-radius: 12px;
   background: var(--surface, #fff);
   color: inherit;
-  font-weight: 500;
+  font-weight: 700;
   transition: background-color .15s, border-color .15s;
 }
 .auth-google-button svg { flex-shrink: 0; }
 .auth-form .auth-google-button:hover { background: var(--bg); border-color: var(--sage); }
 .auth-google-button:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
-.auth-method-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: var(--muted); font-size: 12px; }
+.auth-method-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: var(--muted); font-size: 15px; }
 .auth-method-divider::before, .auth-method-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 @media (prefers-reduced-motion: reduce) { .auth-form .auth-google-button { transition: none; } }

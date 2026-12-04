@@ -2,12 +2,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, mutate, sessionToken, setSessionToken } from "../src/shared/lib/api";
 
 beforeEach(() => {
-  const values = new Map<string, string>();
-  vi.stubGlobal("sessionStorage", {
+  for (const storage of ["sessionStorage", "localStorage"]) {
+    const values = new Map<string, string>();
+    vi.stubGlobal(storage, {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
     removeItem: (key: string) => values.delete(key),
-  });
+    });
+  }
   vi.stubGlobal("window", { dispatchEvent: vi.fn() });
   setSessionToken("current-session");
 });
@@ -44,4 +46,26 @@ it("expires the current session when the server rejects it", async () => {
   await expect(api("/auth/me")).rejects.toMatchObject({ status: 401 });
   expect(sessionToken()).toBeNull();
   expect(window.dispatchEvent).toHaveBeenCalledOnce();
+});
+
+it("keeps sign-in when tab storage is lost after closing the browser", () => {
+  sessionStorage.removeItem("splitwise.session.token");
+  expect(localStorage.getItem("splitwise.session.token")).toBe("current-session");
+  expect(sessionToken()).toBe("current-session");
+});
+
+it("migrates an existing tab session without requiring another login", () => {
+  localStorage.removeItem("splitwise.session.token");
+  sessionStorage.setItem("splitwise.session.token", "previous-session");
+  expect(sessionToken()).toBe("previous-session");
+  expect(localStorage.getItem("splitwise.session.token")).toBe("previous-session");
+  expect(sessionStorage.getItem("splitwise.session.token")).toBeNull();
+});
+
+it("clears both persistent and previous tab credentials on logout", () => {
+  sessionStorage.setItem("splitwise.session.token", "previous-session");
+  setSessionToken(null);
+  expect(sessionToken()).toBeNull();
+  expect(localStorage.getItem("splitwise.session.token")).toBeNull();
+  expect(sessionStorage.getItem("splitwise.session.token")).toBeNull();
 });

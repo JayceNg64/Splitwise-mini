@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../app/providers";
@@ -165,7 +166,7 @@ export function SettlementPlanPage({
         <>
           <Card title="Chọn người gom tiền" className="collector-picker">
             <Field label="Thành viên gom tiền">
-              <select
+              <Select
                 value={collectorId}
                 onChange={(e) => setCollectorId(e.target.value)}
               >
@@ -177,7 +178,7 @@ export function SettlementPlanPage({
                       {m.name}
                     </option>
                   ))}
-              </select>
+              </Select>
             </Field>
           </Card>
           {selected && collectorData ? (
@@ -219,7 +220,7 @@ export function SettlementPlanPage({
                             )!}
                           />
                           <div className="grow">
-                            <p style={{ fontSize: 13 }}>
+                            <p style={{ fontSize: 16 }}>
                               {group.members.find((m) => m.id === t.from)?.name}{" "}
                               → {group.members.find((m) => m.id === t.to)?.name}
                             </p>

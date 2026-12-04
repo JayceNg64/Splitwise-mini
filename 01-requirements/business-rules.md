@@ -42,6 +42,6 @@ Chi tiết và giới hạn: [Thuật toán hoàn tiền](../03-architecture/set
 17. Chỉ người tạo sửa/hủy khoản của mình; owner/admin không làm thay. Sửa tài chính cần sự đồng thuận hợp các người trả cũ và mới. Trong thời gian chờ, bị từ chối hoặc rút, bản đang có hiệu lực vẫn giữ tác động.
 18. Chỉ người gửi khai báo và hủy khoản hoàn trả chờ; chỉ người nhận xác nhận/từ chối. Trả vượt và khai báo giống giao dịch đang chờ cần cảnh báo và xác nhận; cho phép các lần chuyển thật khác nhau.
 19. Điều chỉnh giao dịch đã xác nhận cần hai bên đồng thuận, giữ nguyên bản gốc, triệt tiêu tác động một lần, không chuyển tiền ngân hàng tự động.
-20. Người chỉ xem không ghi nghiệp vụ. Ngừng thành viên phải không còn nợ hoặc yêu cầu chờ; giữ lịch sử và ID. Không hạ về viewer nếu còn nghĩa vụ tài chính chưa xử lý.
+20. Vai trò hiện hành gồm chủ nhóm, quản trị viên và thành viên; không cho gán vai trò người xem. Dữ liệu viewer cũ giữ quyền chỉ đọc cho đến khi chủ nhóm chủ động đổi vai trò. Ngừng thành viên phải không còn nợ hoặc yêu cầu chờ; giữ lịch sử và ID.
 21. Nhóm lưu trữ chỉ đọc, không được còn đề xuất/hoàn trả/điều chỉnh chờ; lưu trữ khi số dư khác 0 cần xác nhận chủ ý. Quản lý được mở lại; chỉ owner chuyển quyền owner.
 22. OTP có hạn 5 phút. Đăng nhập bằng email OTP hoặc Google; lời mời email liên kết đúng ID thành viên. Theo yêu cầu ngày 10/10/2026, bỏ truy cập khách và khôi phục bằng mã.

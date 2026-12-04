@@ -27,7 +27,7 @@ export const updateGroupSchema = z
   );
 export const roleSchema = z
   .object({
-    role: z.enum(["admin", "member", "viewer"]),
+    role: z.enum(["admin", "member"]),
     expectedVersion: version,
   })
   .strict();

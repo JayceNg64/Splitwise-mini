@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../app/providers";
@@ -125,16 +126,16 @@ export function SettlementFormPage() {
             )}
             <div className="fields">
               <Field label="Người gửi">
-                <select value={from} disabled>
+                <Select value={from} disabled>
                   {group.members.map((m) => (
                     <option value={m.id} key={m.id}>
                       {m.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
               <Field label="Người nhận">
-                <select
+                <Select
                   required
                   value={to}
                   onChange={(e) => setTo(e.target.value)}
@@ -149,7 +150,7 @@ export function SettlementFormPage() {
                         {m.name}
                       </option>
                     ))}
-                </select>
+                </Select>
               </Field>
             </div>
             <div className="row soft-row cyan">

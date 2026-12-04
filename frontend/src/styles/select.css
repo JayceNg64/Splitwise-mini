@@ -1,0 +1,136 @@
+.select-control {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+.select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+.select-control .select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.select-trigger:hover:not(:disabled),
+.select-trigger[aria-expanded="true"] {
+  border-color: var(--sage);
+}
+.select-trigger[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sage) 14%, transparent);
+}
+.select-trigger:focus-visible {
+  outline: 3px solid #73babc;
+  outline-offset: 3px;
+}
+.select-trigger:disabled {
+  background: var(--bg);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.select-trigger[aria-invalid="true"] {
+  border-color: var(--red);
+}
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.select-trigger[aria-expanded="true"] .select-chevron {
+  transform: rotate(180deg);
+}
+.select-menu {
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: inherit;
+  box-shadow: 0 12px 32px #0002;
+  font-size: 16px;
+  scrollbar-width: thin;
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.select-option.is-selected {
+  color: var(--forest);
+  font-weight: 700;
+  background: var(--green);
+}
+.select-option.is-active {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.select-option.is-active.is-selected {
+  background: var(--green);
+}
+.select-option[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.select-check {
+  width: 16px;
+  flex-shrink: 0;
+}
+.select-error {
+  color: var(--red);
+  font-size: 15px;
+  margin-top: 6px;
+}
+td .select-control {
+  min-width: 135px;
+  max-width: 180px;
+}
+td .select-trigger {
+  min-height: 38px;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-trigger,
+  .select-chevron {
+    transition: none;
+  }
+}

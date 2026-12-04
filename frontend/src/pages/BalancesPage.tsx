@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useState } from "react";
 import { useApp } from "../app/providers";
 import { money } from "../shared/lib/money";
@@ -148,7 +149,7 @@ export function BalancesPage() {
           title={`Vì sao ${selected.member.name} ${selected.balance > 0 ? "còn được nhận" : selected.balance < 0 ? "đang nợ" : "đã cân bằng"}${selected.balance ? ` ${money(Math.abs(selected.balance))}` : ""}?`}
         >
           <Field label="Xem giải thích cho">
-            <select
+            <Select
               value={selected.member.id}
               onChange={(e) => setMemberId(e.target.value)}
             >
@@ -157,7 +158,7 @@ export function BalancesPage() {
                   {r.member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <div className="balance-formula">
             {[

@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { ActivityLog } from "../features/groups/ActivityLog";
 import { useState } from "react";
 import { useApp } from "../app/providers";
@@ -177,7 +178,7 @@ export function ReportsPage() {
           />
         </Field>
         <Field label="Thành viên">
-          <select
+          <Select
             value={memberId}
             onChange={(e) => {
               setMemberId(e.target.value);
@@ -190,14 +191,14 @@ export function ReportsPage() {
                 {m.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Loại giao dịch">
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          <Select value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="all">Tất cả giao dịch</option>
             <option value="expenses">Khoản chi</option>
             <option value="settlements">Hoàn trả</option>
-          </select>
+          </Select>
         </Field>
         <small className="report-count">
           Hiển thị {rows.length} bản ghi · Phiên bản sổ #
@@ -222,21 +223,6 @@ export function ReportsPage() {
           tế.
         </p>
       </Card>
-      <div className="row">
-        <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-          Trang trước
-        </Button>
-        <span>
-          Trang{" "}
-          {Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1)) + 1}
-        </span>
-        <Button
-          disabled={(page + 1) * 20 >= rows.length}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          Trang sau
-        </Button>
-      </div>
       <div className="stats">
         <div className="stat">
           <p>TỔNG CHI</p>
@@ -352,6 +338,21 @@ export function ReportsPage() {
           </table>
         </div>
         {!rows.length && <Empty>Không có giao dịch phù hợp.</Empty>}
+      <div className="pagination">
+        <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+          Trang trước
+        </Button>
+        <span>
+          Trang{" "}
+          {Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1)) + 1}
+        </span>
+        <Button
+          disabled={(page + 1) * 20 >= rows.length}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Trang sau
+        </Button>
+      </div>
         <details className="activity-details">
           <summary>Nhật ký thay đổi của nhóm (toàn bộ thời gian)</summary>
           <p className="muted">

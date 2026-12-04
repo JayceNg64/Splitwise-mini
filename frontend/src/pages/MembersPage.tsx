@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../app/providers";
 import { allPages, mutate } from "../shared/lib/api";
@@ -21,7 +22,7 @@ const roles = {
   owner: "Chủ nhóm",
   admin: "Quản trị viên",
   member: "Thành viên",
-  viewer: "Người xem",
+  viewer: "Vai trò cũ (chỉ đọc)",
 };
 const statuses = {
   pending: "Đang chờ",
@@ -45,6 +46,7 @@ export function MembersPage() {
   const [description, setDescription] = useState(group.description ?? "");
   const [renameId, setRenameId] = useState("");
   const [renameValue, setRenameValue] = useState("");
+  const [renameReason, setRenameReason] = useState("");
   const [reason, setReason] = useState("");
   const [ack, setAck] = useState(false);
   const [name, setName] = useState("");
@@ -87,13 +89,16 @@ export function MembersPage() {
       />
       <ErrorText message={error} />
       {canManage && (
-        <Card title="Trạng thái nhóm và thành viên">
+        <Card title="Trạng thái nhóm" className="card-flow">
           <p>
             {group.archived
               ? "Nhóm đã lưu trữ — chỉ đọc"
               : "Nhóm đang hoạt động"}
           </p>
-          <Field label="Lý do thay đổi quản lý">
+          <Field
+            label="Lý do thay đổi trạng thái nhóm"
+            hint="Bắt buộc khi lưu trữ hoặc mở lại nhóm."
+          >
             <input value={reason} onChange={(e) => setReason(e.target.value)} />
           </Field>
           {!group.archived && (
@@ -125,7 +130,7 @@ export function MembersPage() {
         </Card>
       )}
       {canManage && !group.archived && (
-        <Card title="Thông tin nhóm">
+        <Card title="Thông tin nhóm" className="card-flow">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -151,35 +156,78 @@ export function MembersPage() {
               Lưu thông tin nhóm
             </Button>
           </form>
-          <Field label="Đổi tên thành viên">
-            <select
-              value={renameId}
-              onChange={(e) => setRenameId(e.target.value)}
-            >
-              <option value="">Chọn thành viên</option>
-              {group.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-            <input
-              aria-label="Tên mới của thành viên"
-              maxLength={100}
-              value={renameValue}
-              onChange={(e) => setRenameValue(e.target.value)}
-            />
-          </Field>
-          <Button
-            disabled={
-              busy || !renameId || !renameValue.trim() || !reason.trim()
-            }
-            onClick={() =>
-              void act(() => lifecycle("rename", reason, renameId, renameValue))
-            }
+          <form
+            className="member-rename-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!renameId || !renameValue.trim() || !renameReason.trim())
+                return;
+              void act(async () => {
+                await lifecycle(
+                  "rename",
+                  renameReason.trim(),
+                  renameId,
+                  renameValue.trim(),
+                );
+                setRenameReason("");
+                setNotice(
+                  "Đã đổi tên thành viên. ID và lịch sử chi phí được giữ nguyên.",
+                );
+              });
+            }}
           >
-            Lưu tên mới
-          </Button>
+            <Field label="Thành viên cần đổi tên">
+              <Select
+                value={renameId}
+                required
+                disabled={busy}
+                onChange={(e) => {
+                  setRenameId(e.target.value);
+                  setRenameValue(
+                    group.members.find((m) => m.id === e.target.value)?.name ??
+                      "",
+                  );
+                }}
+              >
+                <option value="">Chọn thành viên</option>
+                {group.members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Tên mới của thành viên">
+              <input
+                required
+                disabled={busy || !renameId}
+                maxLength={100}
+                value={renameValue}
+                onChange={(e) => setRenameValue(e.target.value)}
+              />
+            </Field>
+            <Field
+              label="Lý do đổi tên"
+              hint="Bắt buộc để ghi nhận trong lịch sử thay đổi của nhóm."
+            >
+              <input
+                required
+                maxLength={1000}
+                value={renameReason}
+                disabled={busy}
+                onChange={(e) => setRenameReason(e.target.value)}
+                placeholder="Ví dụ: sửa tên bị nhập sai"
+              />
+            </Field>
+            <Button
+              type="submit"
+              disabled={
+                busy || !renameId || !renameValue.trim() || !renameReason.trim()
+              }
+            >
+              Lưu tên mới
+            </Button>
+          </form>
         </Card>
       )}
       <div className="columns wide">
@@ -187,7 +235,7 @@ export function MembersPage() {
           title="Thành viên"
           subtitle="Thành viên nhận lời mời để liên kết tài khoản và xác nhận hoàn trả."
         >
-          <div className="table-wrap">
+          <div className="table-wrap members-table">
             <table>
               <thead>
                 <tr>
@@ -211,7 +259,7 @@ export function MembersPage() {
                       {m.role === "owner" ? (
                         roles.owner
                       ) : (
-                        <select
+                        <Select
                           aria-label={`Vai trò ${m.name}`}
                           value={m.role}
                           disabled={
@@ -221,18 +269,21 @@ export function MembersPage() {
                             !m.userId
                           }
                           onChange={(e) => {
-                            const role = e.target.value as
-                              "admin" | "member" | "viewer";
+                            const role = e.target.value as "admin" | "member";
                             void act(async () => {
                               await changeRole(m.id, role);
                               setNotice("Đã cập nhật vai trò.");
                             });
                           }}
                         >
-                          <option value="viewer">Người xem</option>
+                          {m.role === "viewer" && (
+                            <option value="viewer" disabled>
+                              {roles.viewer}
+                            </option>
+                          )}
                           <option value="member">Thành viên</option>
                           <option value="admin">Quản trị viên</option>
-                        </select>
+                        </Select>
                       )}
                     </td>
                     <td>
@@ -245,38 +296,6 @@ export function MembersPage() {
                               ? "Đã tham gia"
                               : "Tên tạm"}
                       </Badge>
-                      {canManage && !group.archived && m.role !== "owner" && (
-                        <Button
-                          disabled={busy || !reason.trim()}
-                          onClick={() =>
-                            void act(() =>
-                              lifecycle(
-                                m.inactive ? "reactivate" : "deactivate",
-                                reason,
-                                m.id,
-                              ),
-                            )
-                          }
-                        >
-                          {m.inactive ? "Kích hoạt lại" : "Ngừng hoạt động"}
-                        </Button>
-                      )}
-                      {actor?.role === "owner" &&
-                        !group.archived &&
-                        m.role !== "owner" &&
-                        m.userId &&
-                        !m.inactive && (
-                          <Button
-                            disabled={busy || !reason.trim()}
-                            onClick={() =>
-                              void act(() =>
-                                lifecycle("transfer", reason, m.id),
-                              )
-                            }
-                          >
-                            Chuyển quyền chủ nhóm
-                          </Button>
-                        )}
                     </td>
                   </tr>
                 ))}
@@ -349,7 +368,7 @@ export function MembersPage() {
                     />
                   </Field>
                   <Field label="Liên kết với thành viên">
-                    <select
+                    <Select
                       value={memberId}
                       onChange={(e) => setMemberId(e.target.value)}
                     >
@@ -361,7 +380,7 @@ export function MembersPage() {
                             {m.name}
                           </option>
                         ))}
-                    </select>
+                    </Select>
                   </Field>
                   <Button type="submit" disabled={busy}>
                     Tạo liên kết mời

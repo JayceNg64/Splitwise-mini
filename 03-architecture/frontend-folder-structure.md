@@ -4,7 +4,7 @@ Cập nhật ngày **09/10/2026** theo mã nguồn hiện tại. Tài liệu nà
 
 ## 1. Công nghệ và phạm vi
 
-Ứng dụng nằm trong `frontend/`, có `package.json` và bộ kiểm thử riêng. Frontend dùng **React + TypeScript + Vite**, React Router, **CSS thuần** và font Inter cài cục bộ; hiện chưa dùng Tailwind CSS.
+Ứng dụng nằm trong `frontend/`, có `package.json` và bộ kiểm thử riêng. Frontend dùng **React + TypeScript + Vite**, React Router, **CSS thuần** và font Play cài cục bộ, có bộ ký tự tiếng Việt; hiện chưa dùng Tailwind CSS.
 
 Đã có giao diện cho 15 màn hình Figma và các trang danh sách khoản chi, nhận lời mời bổ sung. Thư mục `pages/` có **17 file**; form thêm/sửa khoản chi dùng chung và trang gom tiền dùng lại phần hiển thị phương án hoàn trả. Các file gộp cũ `AuthPages.tsx`, `OverviewPages.tsx`, `GroupPages.tsx`, `ExpensePages.tsx`, `SettlementPages.tsx` đã được thay bằng các file màn hình riêng.
 

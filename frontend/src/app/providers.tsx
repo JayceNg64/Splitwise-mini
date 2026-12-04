@@ -295,7 +295,7 @@ function useAppState() {
         "PATCH",
       ),
     addMember: (name: string) => write(`/groups/${group.id}/members`, { name }),
-    changeRole: (id: string, role: "admin" | "member" | "viewer") =>
+    changeRole: (id: string, role: "admin" | "member") =>
       write(
         `/groups/${group.id}/members/${id}/role`,
         { role, expectedVersion: group.version },

@@ -1,9 +1,20 @@
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 const tokenKey = "splitwise.session.token";
-export const sessionToken = () => sessionStorage.getItem(tokenKey);
+export function sessionToken() {
+  const saved = localStorage.getItem(tokenKey);
+  if (saved) return saved;
+  // Preserve sessions created before persistent sign-in was introduced.
+  const previous = sessionStorage.getItem(tokenKey);
+  if (previous) {
+    localStorage.setItem(tokenKey, previous);
+    sessionStorage.removeItem(tokenKey);
+  }
+  return previous;
+}
 export function setSessionToken(value: string | null) {
-  if (value) sessionStorage.setItem(tokenKey, value);
-  else sessionStorage.removeItem(tokenKey);
+  if (value) localStorage.setItem(tokenKey, value);
+  else localStorage.removeItem(tokenKey);
+  sessionStorage.removeItem(tokenKey);
   pending.clear();
 }
 export class ApiError extends Error {

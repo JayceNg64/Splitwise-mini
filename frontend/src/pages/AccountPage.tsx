@@ -75,7 +75,7 @@ function AccountForm({ id, name, email, guest }: { id: string; name: string; ema
           <div className="login-method"><span className="method-symbol">@</span><div>Email OTP<small>Nhận mã một lần qua email</small></div></div>
           <p className="muted account-login-note">Bạn đăng nhập bằng Google hoặc mã OTP, không cần mật khẩu.</p>
         </Card>
-        <section className="account-role-note"><h2>Quyền được thiết lập theo từng nhóm</h2><p>Người xem, Thành viên và Người quản lý là vai trò trong từng nhóm, không phải quyền của toàn tài khoản.</p><p>Xem vai trò của bạn tại Thành viên & quyền của nhóm đó.</p></section>
+        <section className="account-role-note"><h2>Quyền được thiết lập theo từng nhóm</h2><p>Chủ nhóm, Quản trị viên và Thành viên là vai trò trong từng nhóm, không phải quyền của toàn tài khoản.</p><p>Xem vai trò của bạn tại Thành viên & quyền của nhóm đó.</p></section>
       </div>
     </form>
   </>;

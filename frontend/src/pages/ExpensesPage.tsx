@@ -1,3 +1,4 @@
+import { Select } from "../shared/ui/Select";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../app/providers";
@@ -85,7 +86,7 @@ export function ExpensesPage() {
             />
           </Field>
           <Field label="Thành viên">
-            <select
+            <Select
               value={memberId}
               onChange={(e) => {
                 setMemberId(e.target.value);
@@ -98,7 +99,7 @@ export function ExpensesPage() {
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         </div>
         <label className="check">
@@ -119,7 +120,7 @@ export function ExpensesPage() {
         ) : (
           <ExpenseList expenses={expenses} />
         )}
-        <div className="row between">
+        <div className="pagination">
           <span>{result.data?.total ?? 0} khoản chi</span>
           <Button
             variant="secondary"

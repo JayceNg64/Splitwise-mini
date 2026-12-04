@@ -1,4 +1,3 @@
-import { balancesOf } from "../../shared/settlement-core.js";
 import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import type { Database } from "../../database/client.js";
@@ -12,7 +11,6 @@ import {
   idempotent,
   mutateGroup,
   recordActivity,
-  readLedger,
 } from "./groups.repository.js";
 import type { createGroupSchema, updateGroupSchema } from "./groups.schema.js";
 
@@ -160,7 +158,7 @@ export function groupService(db: Database) {
       groupId: string,
       memberId: string,
       key: string,
-      input: { role: "admin" | "member" | "viewer"; expectedVersion: number },
+      input: { role: "admin" | "member"; expectedVersion: number },
     ) {
       return mutateGroup(
         db,
@@ -191,35 +189,6 @@ export function groupService(db: Database) {
             "UNLINKED_MEMBER",
             "Thành viên cần nhận lời mời trước khi được phân quyền.",
           );
-          if (input.role === "viewer") {
-            const ledger = await readLedger(db, group, session);
-            const pending =
-              ledger.settlements.some(
-                (s) =>
-                  (s.status === "pending" ||
-                    s.adjustment?.status === "pending") &&
-                  (s.from === memberId || s.to === memberId),
-              ) ||
-              ledger.expenses.some(
-                (e) =>
-                  e.proposal?.status === "pending" &&
-                  [
-                    ...e.payers,
-                    ...e.shares,
-                    ...e.proposal.data.payers,
-                    ...e.proposal.data.shares,
-                  ].some((p) => p.memberId === memberId),
-              );
-            ensure(
-              !pending &&
-                balancesOf(group, ledger.expenses, ledger.settlements).find(
-                  (b) => b.memberId === memberId,
-                )?.balanceMinor === 0,
-              409,
-              "MEMBER_HAS_OBLIGATIONS",
-              "Xử lý công nợ và các yêu cầu chờ trước khi chuyển sang chỉ xem.",
-            );
-          }
           await db.groups.updateOne(
             { _id: groupId, "members.id": memberId },
             { $set: { "members.$.role": input.role } },

@@ -6,7 +6,7 @@ Cập nhật 10/10/2026. Nguồn chuẩn là `D:/Project 2 + 3/week 3 report.doc
 |---|---|---|
 | UC01 Truy cập | Email OTP 5 phút và Google state + PKCE; đã bỏ khách, recovery và link không cần đăng nhập theo yêu cầu mới | Kiểm thử OTP/Google; API access cũ trả 404, recoveryKey bị từ chối, phiên khách cũ trả 401 |
 | UC02 Tạo nhóm | Tên, mô tả, VND, danh sách tên tạm; ID tách tài khoản | API tạo/idempotency; E2E nhóm rỗng và tạo nhóm |
-| UC03 Quản lý | Tên/mô tả, thêm/đổi tên, viewer/member/admin/owner, mời/thu hồi, ngừng/kích hoạt, chuyển owner | API quyền nhóm, lời mời, giữ ID, ngừng khi hết nợ/yêu cầu; UI quản lý |
+| UC03 Quản lý | Tên/mô tả, thêm/đổi tên, member/admin/owner, mời/thu hồi, ngừng/kích hoạt, chuyển owner | API quyền nhóm, lời mời, giữ ID, ngừng khi hết nợ/yêu cầu; UI quản lý |
 | UC04 Khoản chi | Người tạo là người trả; nhiều payer, ba kiểu chia; mọi payer chấp thuận đúng revision mới có hiệu lực | API xác nhận đồng thời, chia sai rollback; E2E hai payer |
 | UC05 Sửa/hủy | Creator-only; sửa tài chính cần hợp payer cũ/mới; bản hiệu lực giữ nguyên khi chờ/từ chối/rút; lịch sử trước/sau | API payer bị loại vẫn cần xác nhận, owner không sửa hộ; E2E hủy hai payer |
 | UC06 Số dư | Chỉ expense hiệu lực và settlement confirmed chưa điều chỉnh; tổng bằng 0 | Core/API và frontend; không tính pending/rejected/canceled/adjusted |
@@ -40,4 +40,4 @@ Các expense cũ không có `effective` vẫn được tính là đã có hiệu
 
 ## Điều chỉnh phạm vi theo yêu cầu ngày 10/10/2026
 
-Người dùng yêu cầu bỏ backend “Truy cập nhanh hoặc khôi phục bằng mã”. Đã gỡ module access và trang liên quan; giữ OTP, Google, lời mời email và quyền viewer. Đây là thay đổi so với phần tài khoản tùy chọn của UC01/UC02/FR01 trong báo cáo. Hai báo cáo Word chưa được sửa lại cho thay đổi mới này. Dữ liệu khách cũ giữ nguyên, phiên khách cũ không còn được chấp nhận.
+Người dùng yêu cầu bỏ backend “Truy cập nhanh hoặc khôi phục bằng mã”. Đã gỡ module access và trang liên quan; giữ OTP, Google và lời mời email; vai trò viewer đã ngừng cho gán. Đây là thay đổi so với phần tài khoản tùy chọn của UC01/UC02/FR01 trong báo cáo. Hai báo cáo Word chưa được sửa lại cho thay đổi mới này. Dữ liệu khách cũ giữ nguyên, phiên khách cũ không còn được chấp nhận.

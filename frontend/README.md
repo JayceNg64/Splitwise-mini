@@ -1,6 +1,6 @@
 # Frontend Splitwise-mini
 
-React + TypeScript + Vite, React Router, CSS thuần và font Inter cục bộ. Giao diện gọi backend Express; dữ liệu nghiệp vụ lưu trong MongoDB.
+React + TypeScript + Vite, React Router, CSS thuần và font Play cục bộ, có bộ ký tự tiếng Việt. Giao diện gọi backend Express; dữ liệu nghiệp vụ lưu trong MongoDB.
 
 ## Chạy ứng dụng
 
@@ -77,8 +77,8 @@ Thiết kế tham khảo [Figma](https://www.figma.com/design/V402JMb1QwN1eU7FEV
 | `JoinPage.tsx` | `/join#token=...` |
 
 
-Các luồng tuần 3: đăng nhập email OTP 5 phút; `/oauth` hoàn tất Google. Người trả duyệt phiên bản khoản chi tại chi tiết; trang Chờ duyệt hỗ trợ hủy khai báo và điều chỉnh hoàn trả hai bên. Quản lý nhóm có mô tả, đổi tên thành viên, quyền viewer, ngừng/kích hoạt, chuyển owner và lưu trữ/mở lại. Báo cáo có phần chịu theo thành viên, phân trang 20 dòng, CSV theo snapshot và lịch sử trước/sau. Trả vượt/trùng cần xác nhận cảnh báo. Job tính lâu được client polling tự động.
+Các luồng tuần 3: đăng nhập email OTP 5 phút; `/oauth` hoàn tất Google. Người trả duyệt phiên bản khoản chi tại chi tiết; trang Chờ duyệt hỗ trợ hủy khai báo và điều chỉnh hoàn trả hai bên. Quản lý nhóm có mô tả, đổi tên thành viên, vai trò chủ nhóm/quản trị viên/thành viên, ngừng/kích hoạt, chuyển owner và lưu trữ/mở lại. Báo cáo có phần chịu theo thành viên, phân trang 20 dòng, CSV theo snapshot và lịch sử trước/sau. Trả vượt/trùng cần xác nhận cảnh báo. Job tính lâu được client polling tự động.
 
 Để kiểm thử Google cục bộ dùng `http://localhost:5173` nhất quán và cấu hình callback qua Vite proxy như [backend README](../backend/README.md#9-cấu-hình-đăng-nhập-google).
 
-Đã gỡ trang `/access` và chức năng tạo link khách/chỉ xem không cần đăng nhập theo yêu cầu ngày 10/10/2026. Thành viên nhận lời mời qua email, sau đó có thể được cấp vai trò viewer.
+Đã gỡ trang `/access` và chức năng tạo link khách/chỉ xem không cần đăng nhập theo yêu cầu ngày 10/10/2026. Thành viên nhận lời mời qua email. Vai trò hiện hành: chủ nhóm, quản trị viên và thành viên; API không còn cho gán viewer.

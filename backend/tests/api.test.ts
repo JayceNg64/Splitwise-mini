@@ -1223,40 +1223,63 @@ test("week3: 1000 expenses and 10 concurrent authenticated readers meet local p9
   assert.ok(p95 < 2000, `p95 ${p95}ms exceeds 2000ms`);
 });
 
-test("week3: viewer downgrade cannot strand debt or approvals and viewer cannot be a payer", async () => {
+test("removed viewer role is rejected; legacy readers retain restrictions until owner changes role", async () => {
   const f = await fixture();
-  const expense = await post(`${f.base}/expenses`, f.alice.token, {
-    ...f.expense,
-    payers: [
-      { memberId: f.a, amountMinor: 60 },
-      { memberId: f.b, amountMinor: 40 },
-    ],
-  }).expect(201);
-  const role = (role: string, version: number) =>
+  const role = (value: string, version: number, token = f.alice.token) =>
     request(app)
       .patch(`${f.base}/members/${f.b}/role`)
-      .auth(f.alice.token, { type: "bearer" })
+      .auth(token, { type: "bearer" })
       .set("Idempotency-Key", randomUUID())
-      .send({ role, expectedVersion: version });
-  await role("viewer", 2).expect(409);
-  await post(
-    `${f.base}/expenses/${expense.body.expense.id}/decision`,
-    f.bob.token,
-    { revision: 1, decision: "reject", reason: "Không đồng ý" },
-  ).expect(200);
-  await role("viewer", 2).expect(200);
-  await post(`${f.base}/expenses`, f.alice.token, {
-    ...f.expense,
-    expectedVersion: 3,
-  }).expect(400);
+      .send({ role: value, expectedVersion: version });
+  await role("viewer", 2).expect(400);
+  await role("admin", 2, f.bob.token).expect(403);
+  await role("admin", 2).expect(200);
   await role("member", 3).expect(200);
-  await post(`${f.base}/expenses`, f.alice.token, {
+  await role("viewer", 4).expect(400);
+  // Only seed the retired role in the isolated test database.
+  await db.groups.updateOne(
+    { _id: f.group.id, "members.id": f.b },
+    { $set: { "members.$.role": "viewer" } },
+  );
+  await get(f.base, f.bob.token).expect(200);
+  await post(`${f.base}/expenses`, f.bob.token, {
     ...f.expense,
     expectedVersion: 4,
-  }).expect(201);
-  await role("viewer", 5).expect(409);
+  }).expect(403);
+  await role("member", 4).expect(200);
 });
 
+test("rename requires manager and reason, preserves member identity and expense history", async () => {
+  const f = await fixture();
+  const created = await post(
+    `${f.base}/expenses`,
+    f.alice.token,
+    f.expense,
+  ).expect(201);
+  const before = await db.expenses.findOne({ _id: created.body.expense.id });
+  const input = {
+    action: "rename",
+    memberId: f.b,
+    name: "  Bình Nguyễn  ",
+    reason: "Sửa tên nhập sai",
+    expectedVersion: 3,
+  };
+  await post(`${f.base}/lifecycle`, f.bob.token, input).expect(403);
+  await post(`${f.base}/lifecycle`, f.alice.token, {
+    ...input,
+    reason: " ",
+  }).expect(400);
+  await post(`${f.base}/lifecycle`, f.alice.token, input).expect(200);
+  const group = await db.groups.findOne({ _id: f.group.id });
+  const member = group!.members.find((m) => m.id === f.b)!;
+  assert.equal(member.name, "Bình Nguyễn");
+  assert.equal(member.userId, f.bob.user.id);
+  assert.equal(member.id, f.b);
+  assert.deepEqual(
+    await db.expenses.findOne({ _id: created.body.expense.id }),
+    before,
+  );
+});
 test("removed quick access routes and recovery payloads are unavailable; existing guest sessions are rejected", async () => {
   const f = await fixture();
   for (const path of [

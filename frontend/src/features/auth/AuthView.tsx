@@ -119,8 +119,6 @@ export function AuthView({
                     ? "Chúng tôi sẽ gửi mã đăng nhập gồm 6 chữ số. Không cần mật khẩu."
                     : "Đăng nhập để tiếp tục quản lý chi phí cùng bạn bè và gia đình."}
                 </p>
-                {email ? (
-                  <>
                     {google && (
                       <div className="auth-google-option">
                       <a
@@ -138,6 +136,8 @@ export function AuthView({
                       <div className="auth-method-divider"><span>hoặc tiếp tục với email</span></div>
                       </div>
                     )}
+                {email ? (
+                  <>
                     <form
                       onSubmit={async (e) => {
                         e.preventDefault();

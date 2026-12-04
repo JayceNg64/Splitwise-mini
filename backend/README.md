@@ -96,7 +96,7 @@ Các đường dẫn trong bảng có tiền tố `/api`. Ký hiệu `G` là `/g
 | `GET G`, `PATCH G`                         | Thông tin nhóm; owner/admin sửa `{name?, kind?, description?, expectedVersion}`                  |
 | `GET G/ledger`                             | Snapshot nhóm, khoản chi, hoàn trả và phiên bản                   |
 | `GET G/members`, `POST G/members`          | Danh sách; owner/admin thêm `{name}`                              |
-| `PATCH G/members/:memberId/role`           | Owner đổi `{role: "admin", "member" hoặc "viewer", expectedVersion}`        |
+| `PATCH G/members/:memberId/role`           | Owner đổi `{role: "admin" hoặc "member", expectedVersion}`        |
 | `POST G/invitations`                       | Owner/admin tạo `{email, memberId?}`                              |
 | `POST /invitations/accept`                 | Người nhận đúng email chấp nhận `{token}`                         |
 | `GET G/expenses`                           | Danh sách; lọc `canceled=true/false`                              |
@@ -255,4 +255,4 @@ Backup đọc snapshot các collection và mã hóa AES-256-GCM. Restore chỉ v
 
 ## Thay đổi phạm vi ngày 10/10/2026
 
-Theo yêu cầu người dùng, đã gỡ truy cập khách/khôi phục bằng mã, toàn bộ `/api/access` và trường `recoveryKey` của OTP. Chỉ đăng nhập email OTP hoặc Google. Phiên khách cũ bị từ chối; dữ liệu và collection cũ được giữ nguyên, không tự xóa hay gộp tài khoản. Lời mời đúng email và vai trò viewer vẫn được hỗ trợ. Hàm cấp phiên dùng chung nằm ở `modules/auth/session.service.ts`.
+Theo yêu cầu người dùng, đã gỡ truy cập khách/khôi phục bằng mã, toàn bộ `/api/access` và trường `recoveryKey` của OTP. Chỉ đăng nhập email OTP hoặc Google. Phiên khách cũ bị từ chối; dữ liệu và collection cũ được giữ nguyên, không tự xóa hay gộp tài khoản. Lời mời đúng email vẫn được hỗ trợ. API không còn cho gán viewer; dữ liệu viewer cũ giữ quyền chỉ đọc cho đến khi chủ nhóm đổi sang vai trò hiện hành. Hàm cấp phiên dùng chung nằm ở `modules/auth/session.service.ts`.

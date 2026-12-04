@@ -5,6 +5,8 @@ import {
   type ButtonHTMLAttributes,
 } from "react";
 import manifest from "./figma-assets.json";
+import { SelectLabelContext } from "./Select";
+export { Select } from "./Select";
 import type { Member } from "../../features/groups/types";
 export const ScreenContext = createContext("15:16697");
 export function Icon({ name }: { name: string }) {
@@ -144,7 +146,9 @@ export function Field({
   return (
     <label className="field">
       <span>{label}</span>
-      {children}
+      <SelectLabelContext.Provider value={label}>
+        {children}
+      </SelectLabelContext.Provider>
       {hint && <small>{hint}</small>}
     </label>
   );
