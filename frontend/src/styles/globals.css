@@ -320,6 +320,9 @@ small {
   align-items: center;
   gap: 12px;
 }
+.create-group-member-entry > .button {
+  align-self: stretch;
+}
 .row.between {
   justify-content: space-between;
 }

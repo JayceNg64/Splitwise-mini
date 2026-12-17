@@ -128,9 +128,11 @@ export function CreateGroupPage() {
             subtitle="Thêm bằng tên, không cần email ngay."
             action={<Badge>{members.length} người</Badge>}
           >
-            <div className="row">
-              <Field label="Tên thành viên">
+            <div className="field">
+              <label htmlFor="new-member-name">Tên thành viên</label>
+              <div className="row create-group-member-entry">
                 <input
+                  id="new-member-name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Nhập tên, ví dụ: Mai"
@@ -141,12 +143,12 @@ export function CreateGroupPage() {
                     }
                   }}
                 />
-              </Field>
-              <Button
-                aria-label="Thêm thành viên vào nhóm"
-                icon="Plus"
-                onClick={add}
-              />
+                <Button
+                  aria-label="Thêm thành viên vào nhóm"
+                  icon="Plus"
+                  onClick={add}
+                />
+              </div>
             </div>
             {members.map((m, i) => (
               <div
